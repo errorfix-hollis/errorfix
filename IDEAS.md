@@ -2,7 +2,7 @@
 Docker "Bind for 0.0.0.0 failed" (covered by docker-port-is-already-allocated; skip)
 MySQL 1045 using password: NO
 Web: 401 vs 403 explainer
-New (batch 16): pandas "KeyError" on column; Docker "failed to register layer"
+New (batch 16): pandas "KeyError" on column
 New (batch 17): k8s "did not find expected key"
 New (batch 18): Go "fatal error: concurrent map read and map write" (covered on concurrent-map-writes page, maybe alias); TS2307 vs TS2792
 New (batch 19): Vite "Pre-transform error"; Java "invalid flag: --release"; systemd "status=200/CHDIR"
@@ -17,9 +17,10 @@ New (batch 32): k8s "error: unable to upgrade connection: container not found"; 
 New (batch 34): Java "SocketTimeoutException: connect timed out" (alias); (Postgres socket error covered in db-postgres-connection-refused; skip); Node "Error: Cannot find module 'node:...'" on old Node
 New (batch 35): Python "OSError: [Errno 98] Address already in use" alias; JS "Error: Text content does not match" alias;
 New (batch 37): Python "No module named 'google.protobuf'" alias; JS "TypeError: Cannot read properties of undefined (reading 'map')" alias; Python "TypeError: Object of type datetime is not JSON serializable" alias; npm "ERR! code ERESOLVE could not resolve" alias; k8s "Error from server (BadRequest): container is waiting to start" alias;
-New (batch 38): Docker "failed to register layer"; TS18048 "is possibly undefined" alias; Go "go: go.mod file not found in current directory"; Go/SSH "ssh: handshake failed"; MySQL "ERROR 2002 (HY000)" alias; npm "ERR! code ENOENT spawn" alias
+New (batch 38): TS18048 "is possibly undefined" alias; Go "go: go.mod file not found in current directory"; Go/SSH "ssh: handshake failed"; MySQL "ERROR 2002 (HY000)" alias; npm "ERR! code ENOENT spawn" alias
 New (batch 39): Python "UnicodeEncodeError: 'ascii' codec" alias; 
-New (batch 40): SSH "channel 0: open failed: administratively prohibited"; Helm "rendered manifests contain a resource that already exists" (alias of k8s-error-from-server-alreadyexists); Docker "unknown flag: --build"; Python "RuntimeWarning: Enable tracemalloc" alias; Go "//go:build comment without // +build comment"; MySQL "ERROR 3065 ORDER BY not in SELECT list incompatible with DISTINCT"; Firefox "SEC_ERROR_EXPIRED_CERTIFICATE" alias
+New (batch 40): Helm "rendered manifests contain a resource that already exists" (alias of k8s-error-from-server-alreadyexists); Docker "unknown flag: --build"; Python "RuntimeWarning: Enable tracemalloc" alias; Go "//go:build comment without // +build comment"; MySQL "ERROR 3065 ORDER BY not in SELECT list incompatible with DISTINCT"; Firefox "SEC_ERROR_EXPIRED_CERTIFICATE" alias
 
 New (batch 41, left): npm "WARN config global `--global`, `--local` are deprecated"
-New (batch 42): SSH "channel 0: open failed: administratively prohibited" (still open); TS2305 "Module has no exported member"; TS2367 "This comparison appears to be unintentional"; Python "ValueError: Length of values does not match length of index"; Python "KeyError: 'column'" in pandas; Docker "exec /usr/local/bin/docker-entrypoint.sh: no such file or directory" alias; Postgres "must be owner of table"; MongoDB "MongooseServerSelectionError: connect ECONNREFUSED ::1:27017" alias; Java "error: variable might not have been initialized"; Java "IllegalArgumentException"; k8s "error: You must be logged in" alias; nginx "rewrite or internal redirection cycle while internally redirecting to /index.html"; git "error: pathspec ... did not match any file(s) known to git" alias; Rust "E0061 this function takes N arguments"; Go "cannot use x (variable of type int) as string value"
+New (batch 42): Python "KeyError: 'column'" in pandas; Docker "exec /usr/local/bin/docker-entrypoint.sh: no such file or directory" alias; MongoDB "MongooseServerSelectionError: connect ECONNREFUSED ::1:27017" alias; Java "IllegalArgumentException"; k8s "error: You must be logged in" alias; git "error: pathspec ... did not match any file(s) known to git" alias; Go "cannot use x (variable of type int) as string value"
+New (batch 43): JS "Warning: React does not recognize the `X` prop on a DOM element"; Python "TypeError: unhashable type: 'dict'"; npm "ERR! Maximum call stack size exceeded" (npm install); Linux "cp: cannot stat: No such file or directory"; Web "405 Method Not Allowed"; Web "ERR_ADDRESS_UNREACHABLE"; Firefox "SSL_ERROR_NO_CYPHER_OVERLAP" alias; Linux "ldconfig: /usr/local/lib/x is not a symbolic link"; Docker "driver failed programming external connectivity"
