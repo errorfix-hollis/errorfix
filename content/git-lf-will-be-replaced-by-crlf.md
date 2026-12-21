@@ -2,7 +2,7 @@
 error: "warning: LF will be replaced by CRLF the next time Git touches it"
 error_full: "warning: in the working copy of 'index.js', LF will be replaced by CRLF the next time Git touches it"
 cat: git
-description: A harmless line-ending notice on Windows. Git converts line endings because core.autocrlf is on. Use .gitattributes to control it per project.
+description: "What this Git warning means, whether it's safe to ignore (usually yes), and the one-line .gitattributes fix that stops it for good on Windows, macOS and Linux."
 tldr: "It's only a warning. To make line endings consistent, add a `.gitattributes` with `* text=auto eol=lf`, then run `git add --renormalize .`."
 keywords: lf will be replaced by crlf warning windows git autocrlf gitattributes line endings
 related: [linux-bad-interpreter-no-such-file]
