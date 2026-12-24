@@ -13,7 +13,8 @@ The `^M` is a carriage return (`\r`). Windows ends lines with `\r\n`, Linux with
 ## Fix
 
 ```bash
-sed -i 's/\r$//' script.sh
+sed -i 's/\r$//' script.sh        # Linux (GNU sed)
+sed -i '' 's/\r$//' script.sh     # macOS (BSD sed needs an argument after -i)
 ```
 
 or

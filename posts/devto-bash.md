@@ -8,7 +8,10 @@ The script has Windows line endings (CRLF). The `^M` is the carriage return stuc
 
 ```bash
 sed -i 's/\r$//' script.sh        # or: dos2unix script.sh
+sed -i '' 's/\r$//' script.sh     # macOS (BSD sed needs an argument after -i)
 ```
+
+*(Thanks to Debashish Ghosal in the comments for the macOS variant.)*
 
 To stop it coming back, add `*.sh text eol=lf` to `.gitattributes`. You can confirm what's going on with `file script.sh` ("with CRLF line terminators"), or with the [line ending inspector](https://errorfix-hollis.github.io/tools/line-ending-whitespace-inspector/).
 
