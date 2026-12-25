@@ -46,7 +46,7 @@ When you run `./script.sh`, the first line decides the interpreter. `#!/bin/sh` 
 #!/usr/bin/env bash
 ```
 
-The shebang must be the very first line, with no blank line or BOM before it. Windows line endings break it too: check with `file script.sh` (look for "CRLF") and fix with `sed -i 's/\r$//' script.sh`.
+The shebang must be the very first line, with no blank line or BOM before it. Windows line endings break it too: check with `file script.sh` (look for "CRLF") and fix with `sed -i 's/\r$//' script.sh` (on macOS: `sed -i '' 's/\r$//' script.sh`).
 
 ## Cause 3: Dockerfile `RUN`, cron, make, npm scripts
 

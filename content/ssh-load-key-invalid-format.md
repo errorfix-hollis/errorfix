@@ -38,6 +38,7 @@ A key saved with CRLF, or with spaces at the line ends, fails to parse:
 
 ```bash
 sed -i 's/\r$//' ~/.ssh/id_rsa      # or: dos2unix ~/.ssh/id_rsa
+sed -i '' 's/\r$//' ~/.ssh/id_rsa # macOS (BSD sed)
 sed -i 's/[[:space:]]*$//' ~/.ssh/id_rsa
 ```
 

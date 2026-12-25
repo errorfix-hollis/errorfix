@@ -74,7 +74,7 @@ cp My Report.pdf /tmp/          # cannot stat 'My' and 'Report.pdf'
 cp "My Report.pdf" /tmp/
 ```
 
-Scripts edited on Windows can carry a trailing carriage return (`\r`) in a filename variable, so `file.txt\r` doesn't exist. `cat -A script.sh` shows `^M` at line ends; fix with `sed -i 's/\r$//' script.sh`. The [line ending inspector](/tools/line-ending-whitespace-inspector/) shows the same thing in the browser.
+Scripts edited on Windows can carry a trailing carriage return (`\r`) in a filename variable, so `file.txt\r` doesn't exist. `cat -A script.sh` shows `^M` at line ends; fix with `sed -i 's/\r$//' script.sh` (on macOS: `sed -i '' 's/\r$//' script.sh`). The [line ending inspector](/tools/line-ending-whitespace-inspector/) shows the same thing in the browser.
 
 ## Cause 5: copying a directory's contents
 

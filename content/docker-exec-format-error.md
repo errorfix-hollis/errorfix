@@ -43,7 +43,7 @@ If the entrypoint is a shell script, its first line must say which interpreter t
 
 Also check:
 
-- **Windows line endings.** A script saved with CRLF makes the shebang `#!/bin/sh\r`. Convert with `sed -i 's/\r$//' docker-entrypoint.sh` or `dos2unix`, and add `*.sh text eol=lf` to `.gitattributes`.
+- **Windows line endings.** A script saved with CRLF makes the shebang `#!/bin/sh\r`. Convert with `sed -i 's/\r$//' docker-entrypoint.sh` (on macOS: `sed -i '' 's/\r$//' docker-entrypoint.sh`) or `dos2unix`, and add `*.sh text eol=lf` to `.gitattributes`.
 - **A byte-order mark (BOM)** before `#!` breaks it too. Save the file as UTF-8 without BOM.
 - **The interpreter exists in the image.** Alpine has no `bash` by default; use `#!/bin/sh` or `apk add bash`.
 

@@ -47,6 +47,7 @@ The script was saved with CRLF line endings, so bash sees an extra carriage retu
 
 ```bash
 sed -i 's/\r$//' script.sh
+sed -i '' 's/\r$//' script.sh   # macOS (BSD sed)
 # or
 dos2unix script.sh
 ```

@@ -30,6 +30,7 @@ Fix the file, then rebuild:
 
 ```bash
 sed -i 's/\r$//' entrypoint.sh     # or: dos2unix entrypoint.sh
+sed -i '' 's/\r$//' entrypoint.sh # macOS (BSD sed)
 ```
 
 Or fix it inside the Dockerfile so it can't come back:

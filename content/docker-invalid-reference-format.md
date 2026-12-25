@@ -68,7 +68,7 @@ Check with `echo "[$TAG]"` and use defaults: `myapp:${TAG:-latest}`. Docker Comp
 
 ## Cause 5: invisible or pasted characters
 
-Copying commands from web pages or Word can bring in non-breaking spaces, en-dashes (`–p` instead of `-p`) or a Windows carriage return (`\r`) at the end of a line in a shell script. Retype the command, or remove CRs with `sed -i 's/\r$//' script.sh`. The [line ending and whitespace inspector](/tools/line-ending-whitespace-inspector/) shows hidden characters.
+Copying commands from web pages or Word can bring in non-breaking spaces, en-dashes (`–p` instead of `-p`) or a Windows carriage return (`\r`) at the end of a line in a shell script. Retype the command, or remove CRs with `sed -i 's/\r$//' script.sh` (on macOS: `sed -i '' 's/\r$//' script.sh`). The [line ending and whitespace inspector](/tools/line-ending-whitespace-inspector/) shows hidden characters.
 
 ## Cause 6: `https://` or a trailing slash in the name
 

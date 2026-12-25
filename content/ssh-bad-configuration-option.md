@@ -37,6 +37,7 @@ Also look for invisible characters from copy-paste (non-breaking spaces, Windows
 ```bash
 cat -A ~/.ssh/config | sed -n '5,9p'     # ^M or M-BM- shows bad chars
 sed -i 's/\r$//' ~/.ssh/config
+sed -i '' 's/\r$//' ~/.ssh/config # macOS (BSD sed)
 ```
 
 The [line ending / whitespace inspector](/tools/line-ending-whitespace-inspector/) shows the same thing in the browser.
