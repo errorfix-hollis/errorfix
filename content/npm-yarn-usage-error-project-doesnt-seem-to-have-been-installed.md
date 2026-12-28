@@ -62,7 +62,7 @@ A project pins its Yarn version in `package.json`:
 "packageManager": "yarn@4.5.0"
 ```
 
-If a globally installed Yarn is used instead, its install state may not match. Use Corepack (bundled with Node since 16.9; if `corepack` is missing on your Node version, `npm install -g corepack`) so the pinned version runs automatically:
+If a globally installed Yarn is used instead, its install state may not match. Use Corepack (bundled with Node 16.9 to 24; on Node 25 and later run `npm install -g corepack` first) so the pinned version runs automatically:
 
 ```bash
 corepack enable

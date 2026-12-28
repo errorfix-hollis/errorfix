@@ -45,7 +45,7 @@ Restarting the daemon stops containers unless live-restore is enabled. If the co
 
 ## Fix 3: Docker installed as a snap
 
-The snap package runs Docker under strict confinement with its own AppArmor profiles, and this error is reported often with it. Check:
+The snap package runs Docker under strict confinement with its own AppArmor profiles. Check whether you have it:
 
 ```bash
 snap list docker

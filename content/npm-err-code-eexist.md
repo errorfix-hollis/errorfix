@@ -21,7 +21,7 @@ related: [npm-eacces-permission-denied, npm-err-code-enotempty, npm-yarn-command
 
 `npm install -g yarn` creates a link like `/usr/local/bin/yarn`. If that file already exists from another installer, npm stops. Typical owners:
 
-- **Corepack** (ships with Node 16.9+): `corepack enable` creates `yarn` and `pnpm` shims.
+- **Corepack** (bundled with Node 16.9 to 24): `corepack enable` creates `yarn` and `pnpm` shims.
 - **Homebrew**: `brew install yarn`.
 - A previous Node install or version manager.
 

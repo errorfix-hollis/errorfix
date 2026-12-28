@@ -36,7 +36,7 @@ grep packageManager package.json
 ls pnpm-lock.yaml yarn.lock package-lock.json 2>/dev/null
 ```
 
-Then install with it. Corepack (bundled with most current Node releases) installs the exact version named in `packageManager`:
+Then install with it. Corepack (bundled with Node 16.9 to 24, a separate install from Node 25) installs the exact version named in `packageManager`:
 
 ```bash
 corepack enable
