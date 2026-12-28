@@ -22,7 +22,7 @@ server {
 }
 ```
 
-`ssl on;` was deprecated in **nginx 1.15.0** in favour of the `ssl` parameter on `listen`. It is still only a `[warn]` on versions that accept it, and `nginx -t` reports success, so the site keeps working. But it's worth fixing: deprecated directives can be dropped in later releases (turning the warning into an `unknown directive` error that stops nginx from starting), and `ssl on;` applies TLS to *every* `listen` in the block, which breaks plain-HTTP listeners in the same server block.
+`ssl on;` was deprecated in **nginx 1.15.0** in favour of the `ssl` parameter on `listen`. On versions from 1.15.0 up to 1.25.0 it is only a `[warn]`, and `nginx -t` reports success, so the site keeps working. But fix it before you upgrade: the directive was **removed in nginx 1.25.1**, where a config that still contains it no longer loads. Also, `ssl on;` applies TLS to *every* `listen` in the block, which breaks plain-HTTP listeners in the same server block.
 
 The warning includes the file and line number. To find every occurrence:
 

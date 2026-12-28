@@ -42,7 +42,13 @@ Keep the existing values in the same order, otherwise stored values may map to d
 
 ## Cause 2: string that isn't a clean number
 
-Numbers formatted for humans — `'1,299.00'`, `'12 kg'`, `'$5'` — only partly convert to `INT`/`DECIMAL`. Clean them before inserting:
+Numbers formatted for humans — `'1,299.00'`, `'12 kg'`, `'$5'` — don't convert cleanly to a number. Which error you get depends on the column type and the value. On MySQL 8.4 in strict mode:
+
+- `INT` column: `'12 kg'` (starts with digits) gives 1265; `'$5'` and `''` give error 1366, "Incorrect integer value".
+- `DECIMAL` column: all of these give error 1366, "Incorrect decimal value".
+- `DOUBLE` column: `'12 kg'` and `'abc'` give 1265.
+
+The fix is the same for both errors. Clean the values before inserting:
 
 ```python
 price = Decimal(raw.replace(",", "").strip("$ "))
@@ -74,7 +80,7 @@ Imports trigger it when fields don't line up with columns, for example:
 
 - Windows line endings: the last column gets a trailing `\r`. Add `LINES TERMINATED BY '\r\n'`.
 - Wrong delimiter or unquoted commas inside values, shifting text into numeric columns.
-- Empty fields for numeric/date columns. Load them into a variable and convert:
+- Empty fields for numeric/date columns (these report error 1366 or 1292 instead of 1265). Load them into a variable and convert:
 
 ```sql
 LOAD DATA LOCAL INFILE 'orders.csv' INTO TABLE orders

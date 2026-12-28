@@ -44,26 +44,33 @@ If you don't control the repository, use sparse-checkout to skip it. In the alre
 
 ```bash
 git sparse-checkout set --no-cone '/*' '!/docs/notes: draft.md'
+git restore --source=HEAD :/
 ```
 
-`sparse-checkout set` updates the working tree itself; if files are still missing, run `git restore --source=HEAD :/`. The `!` pattern excludes the file; everything else is checked out normally. Quote the patterns so your shell doesn't expand them.
+The first command only sets the patterns (after a failed clone the index is empty, so no files appear yet); the second writes the files. The `!` pattern excludes the file; everything else is checked out normally. Quote the patterns so your shell doesn't expand them.
+
+`git status` now lists every file as deleted and untracked, because the index is still empty. Fill it with everything except the bad path (run this in Git Bash):
+
+```bash
+git ls-tree -r HEAD | grep -v 'docs/notes: draft.md' | git update-index --index-info
+```
+
+After that only the bad file shows as deleted. Don't commit that deletion unless you mean to remove the file.
 
 ## Fix 3: rename it locally without a Linux machine
 
-You can rewrite the entry in the index without ever writing the bad file to disk:
+You can build the index with the new name, without ever writing the bad file to disk. Do this in a fresh clone whose checkout failed (its index is empty), in Git Bash:
 
 ```bash
-git reset -q                    # load HEAD into the index (working tree untouched)
-git ls-files -s "docs/notes: draft.md"
-# 100644 3b18e512dba79e4c8300dd08aeb37f8e728b8dad 0	docs/notes: draft.md
-
-git update-index --add --cacheinfo 100644,3b18e512dba79e4c8300dd08aeb37f8e728b8dad,docs/notes-draft.md
-git update-index --force-remove "docs/notes: draft.md"
+git ls-tree -r HEAD \
+  | sed 's|docs/notes: draft.md|docs/notes-draft.md|' \
+  | git update-index --index-info
+git status                      # should show only the rename as staged
 git commit -m "Rename file with Windows-invalid name"
 git restore :/                  # write the remaining files to disk
 ```
 
-Use the mode and hash printed by `git ls-files -s` for your file.
+`git reset` doesn't work here: loading the bad path into the index fails with the same `invalid path` error, which is why the file list comes from `git ls-tree`.
 
 ## About `core.protectNTFS`
 

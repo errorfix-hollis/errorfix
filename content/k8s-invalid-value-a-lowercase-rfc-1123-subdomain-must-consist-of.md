@@ -17,8 +17,10 @@ There are three rule sets, and the message says which one applies:
 | Rule in the message | Allowed | Max length | Used for (examples) |
 | --- | --- | --- | --- |
 | **RFC 1123 subdomain** | `a-z`, `0-9`, `-`, `.` | 253 | Deployments, Pods, ConfigMaps, Secrets |
-| **RFC 1123 label** | `a-z`, `0-9`, `-` (no dots) | 63 | Namespaces, container names, port names |
-| **RFC 1035 label** (`a DNS-1035 label`) | `a-z`, `0-9`, `-`, must **start with a letter** | 63 | Services |
+| **RFC 1123 label** | `a-z`, `0-9`, `-` (no dots) | 63 | Namespaces, container names |
+| **RFC 1035 label** (`a DNS-1035 label`) | `a-z`, `0-9`, `-`, must **start with a letter** | 63 | Services (before Kubernetes 1.36) |
+
+Since Kubernetes 1.36, Service names may also start with a digit by default. Port names have their own rule: at most 15 characters, `a-z`, `0-9` and `-`, with at least one letter.
 
 All of them: lowercase only, and must start and end with an alphanumeric character. No underscores, spaces or uppercase.
 

@@ -61,7 +61,7 @@ WHERE id IN (
 
 The alias (`AS t`) is required; without it you get `ERROR 1248: Every derived table must have its own alias`.
 
-Since MySQL 5.7 the optimizer may *merge* a simple derived table back into the outer query, which brings the error back. Derived tables containing `DISTINCT`, `GROUP BY`, aggregates or `LIMIT` can't be merged, so adding one of those (e.g. `SELECT DISTINCT id ...`) forces materialization. MySQL 8 also accepts the `NO_MERGE` optimizer hint.
+The optimizer can *merge* a simple derived table back into the outer query, which can bring the error back (the MySQL manual mentions this for the `derived_merge` optimizer switch; on MySQL 8.4 the query above works as written). Derived tables containing `DISTINCT`, `GROUP BY`, aggregates or `LIMIT` can't be merged, so adding one of those (e.g. `SELECT DISTINCT id ...`) forces materialization. MySQL 8 also accepts the `NO_MERGE` optimizer hint, placed in the `SELECT` that reads from the derived table: `SELECT /*+ NO_MERGE(t) */ id FROM (...) AS t`.
 
 ## Fix 3: simplify the WHERE clause
 

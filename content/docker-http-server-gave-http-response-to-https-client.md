@@ -69,8 +69,9 @@ A buildx builder runs BuildKit in its own container and doesn't read `daemon.jso
 ```toml
 [registry."192.168.1.50:5000"]
   http = true
-  insecure = true
 ```
+
+(`insecure = true` is a different option, for HTTPS registries with a self-signed certificate. Don't combine it with `http`.)
 
 ```bash
 docker buildx create --name lan --config buildkitd.toml --use

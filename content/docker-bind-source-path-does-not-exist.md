@@ -4,7 +4,7 @@ error_full: |
   docker: Error response from daemon: invalid mount config for type "bind": bind source path does not exist: /home/me/app/data.
   See 'docker run --help'.
 cat: docker
-description: "A bind mount points at a host path that doesn't exist from the Docker daemon's point of view. With --mount (and Compose long syntax) Docker won't create it for you, and on Docker Desktop, remote contexts or snap installs the daemon may not see your path at all."
+description: "A bind mount points at a host path that doesn't exist from the Docker daemon's point of view. With --mount (and Compose with create_host_path: false) Docker won't create it for you, and on Docker Desktop, remote contexts or snap installs the daemon may not see your path at all."
 tldr: "Create the directory first (`mkdir -p ./data`) and pass an absolute path: `--mount type=bind,source=\"$(pwd)\"/data,target=/data`. On Docker Desktop make sure the folder is under a shared path (Settings → Resources → File sharing). On Git Bash for Windows, prefix the command with `MSYS_NO_PATHCONV=1`."
 keywords: docker invalid mount config for type bind source path does not exist mount type=bind -v volume docker compose volumes docker desktop file sharing wsl git bash msys_no_pathconv snap docker remote context absolute path
 related: [docker-compose-service-refers-to-undefined-volume, docker-build-copy-failed-file-not-found, docker-permission-denied-docker-sock]
@@ -44,7 +44,7 @@ services:
         target: /etc/app
 ```
 
-With the long syntax, create the source beforehand, or allow Compose to create it:
+Current Compose versions also create a missing source with the long syntax, because `create_host_path` defaults to `true`. If your file sets it to `false`, or you use an older Compose v2 release where the default wasn't applied, create the source beforehand or set the option explicitly:
 
 ```yaml
       - type: bind

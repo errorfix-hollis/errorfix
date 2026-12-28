@@ -12,7 +12,7 @@ error_full: |
     code: 'ERR_INVALID_ARG_TYPE'
 cat: npm
 description: "A Node.js API (path.join, fs.readFile, path.resolve...) got undefined or a non-string where it needs a path. Usually it's a missing environment variable, a missing config value, or an old tool that doesn't support your Node version."
-tldr: "Read the first stack frame that's in your own code (not node:internal) and log the value passed there. Usually it's `process.env.SOMETHING` being undefined: set it, or load `.env` before it's used, or give it a default (`process.env.DIR ?? './data'`). With react-scripts 3.4.0, upgrade: `npm install react-scripts@latest`."
+tldr: "Read the first stack frame that's in your own code (not node:internal) and log the value passed there. Usually it's `process.env.SOMETHING` being undefined: set it, or load `.env` before it's used, or give it a default (`process.env.DIR ?? './data'`). If the whole stack trace is inside node_modules, upgrade that package."
 keywords: node typeerror err_invalid_arg_type the path argument must be of type string received undefined path.join fs.readfile process.env dotenv react-scripts received an instance of object data argument buffer
 related: [node-cannot-find-module, node-error-spawn-enoent, js-cannot-read-properties-of-undefined]
 ---
@@ -68,9 +68,9 @@ import path from 'node:path';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 ```
 
-## Cause 4: an outdated tool (react-scripts 3.4.0 and similar)
+## Cause 4: an outdated tool
 
-If the stack trace is entirely inside `node_modules`, for example `react-scripts/scripts/start.js`, the tool has a bug or doesn't support your Node version. A well-known case is react-scripts 3.4.0, which was fixed in 3.4.1:
+If the stack trace is entirely inside `node_modules`, for example `react-scripts/scripts/start.js`, the tool has a bug or doesn't support your Node version. For an old Create React App project, for example, try a newer react-scripts:
 
 ```bash
 npm install react-scripts@latest

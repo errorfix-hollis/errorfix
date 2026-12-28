@@ -6,7 +6,7 @@ error_full: |
   zsh: command not found: yarn
 cat: npm
 description: "Yarn isn't installed (it doesn't come with Node.js), or it's installed somewhere that isn't on your PATH. Enable it through Corepack or install it with npm."
-tldr: "Run `corepack enable` (Node 16.10+ that bundles Corepack) and then `yarn --version`. If `corepack` isn't available, `npm install -g corepack` first, or simply `npm install -g yarn`. Open a new terminal afterwards. On Ubuntu don't `apt install yarn` from the default repos: that package is the unrelated cmdtest tool."
+tldr: "Run `corepack enable` (Node 16.9 to 24, which bundle Corepack) and then `yarn --version`. If `corepack` isn't available, `npm install -g corepack` first, or simply `npm install -g yarn`. Open a new terminal afterwards. On Ubuntu don't `apt install yarn` from the default repos: that package is the unrelated cmdtest tool."
 keywords: yarn command not found not recognized internal or external command corepack enable npm install -g yarn path windows mac ubuntu cmdtest there are no scenarios yarn berry packageManager
 related: [npm-npx-command-not-found, npm-eacces-permission-denied, linux-command-not-found]
 ---
@@ -16,7 +16,7 @@ Node.js ships `node` and `npm`, but not `yarn`. The shell searched every directo
 
 ## Fix 1: Corepack (recommended)
 
-Corepack is a shim manager for Yarn and pnpm that was bundled with Node.js from 16.10 through the 24.x line:
+Corepack is a shim manager for Yarn and pnpm that was bundled with Node.js from 16.9 (and 14.19) through the 24.x line:
 
 ```bash
 corepack enable
@@ -25,7 +25,7 @@ yarn --version
 
 If the project's `package.json` has `"packageManager": "yarn@4.x.x"`, Corepack automatically downloads and uses that exact version.
 
-`corepack: command not found` means your Node build doesn't include it (newer Node releases stopped bundling it). Install it from npm:
+`corepack: command not found` means your Node build doesn't include it (Node 25 and later don't bundle it). Install it from npm:
 
 ```bash
 npm install -g corepack

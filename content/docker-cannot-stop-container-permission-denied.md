@@ -33,7 +33,7 @@ sudo aa-remove-unknown
 docker stop mycontainer
 ```
 
-`aa-remove-unknown` is part of the `apparmor-utils` package (`sudo apt install apparmor-utils` if the command is missing). It unloads *all* unknown profiles, including any you loaded manually from elsewhere; containers keep running, and Docker reloads its own profile when it needs it.
+`aa-remove-unknown` is part of the `apparmor` package on Ubuntu (`sudo apt install apparmor` if the command is missing); add `-n` for a dry run that only lists what it would remove. It unloads *all* unknown profiles, including any you loaded manually from elsewhere; containers keep running, and Docker loads its default profile again, if it is missing, when it next starts a container.
 
 ## Fix 2: restart Docker or reboot
 

@@ -7,7 +7,7 @@ error_full: |
   ImportError: Missing optional dependency 'openpyxl'.  Use pip or conda to install openpyxl.
 cat: python
 description: "pandas needs the separate openpyxl package to read or write .xlsx files, and it isn't installed in your environment. Install openpyxl (or xlrd for old .xls files) into the Python that runs pandas."
-tldr: "Run `python -m pip install openpyxl` (or `conda install openpyxl`) in the same environment as pandas, then restart your kernel or app. Old `.xls` files need `xlrd` instead: `python -m pip install xlrd`. To install pandas with Excel support in one go: `python -m pip install \"pandas[excel]\"`."
+tldr: "Run `python -m pip install openpyxl` (or `conda install openpyxl`) in the same environment as pandas, then restart your kernel or app. Old `.xls` files need `xlrd` instead: `python -m pip install xlrd`. To install pandas (2.0 or newer) with Excel support in one go: `python -m pip install \"pandas[excel]\"`."
 keywords: importerror missing optional dependency openpyxl pandas read_excel to_excel xlsx pip install openpyxl xlrd xls jupyter conda modulenotfounderror no module named openpyxl
 related: [python-modulenotfounderror-no-module-named-pandas, python-modulenotfounderror-no-module-named, python-unicodedecodeerror-utf-8]
 ---
