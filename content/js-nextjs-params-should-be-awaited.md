@@ -16,7 +16,7 @@ In the App Router, Next.js 15 changed the "request-time" APIs to return Promises
 - `searchParams` in `page`
 - `cookies()`, `headers()` and `draftMode()` from `next/headers`
 
-For migration, Next.js 15 still lets you read them synchronously but logs this error (in development) for each access. Treat it as required work: synchronous access is deprecated.
+For migration, Next.js 15 still lets you read them synchronously but logs this error (in development) for each access. Next.js 16 removed synchronous access completely, so fix these before you upgrade.
 
 ## Fix 1: Server Component pages and layouts
 

@@ -13,7 +13,7 @@ related: [java-failed-to-load-applicationcontext, java-spring-field-required-a-b
 
 When Spring creates a bean with `@Value("${api.key}")` (or a `${...}` in XML, `@PropertySource` or another property), it looks the key up in the `Environment`: application properties/YAML, profile-specific files, environment variables, system properties and command-line args. If none has it and there's no default, startup fails with this error. The name in quotes is the missing key.
 
-Newer Spring Framework versions report it as a `PlaceholderResolutionException`; the cause is the same.
+Spring Framework 6.2 and later report it as a `PlaceholderResolutionException` (a subclass of `IllegalArgumentException`); the cause is the same.
 
 ## Cause 1: the property isn't defined
 

@@ -69,7 +69,7 @@ enum Size { Small, Large }
 if (color === Size.Small) { }   // TS2367
 ```
 
-Compare against the right enum. With string enums, comparing to a plain string literal also triggers this error; use the enum member (`Status.Active`) instead of `"active"`.
+Compare against the right enum. Comparing an enum with a literal gives the error when no member has that value, such as `status === "actve"` for `enum Status { Active = "active" }`. The exact value `"active"` compiles, but the enum member (`Status.Active`) is safer against typos.
 
 ## Cause 5: the declared type is too narrow
 

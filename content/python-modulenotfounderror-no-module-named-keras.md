@@ -8,7 +8,7 @@ error_full: |
   ModuleNotFoundError: No module named 'keras.preprocessing.text'
 cat: python
 description: "Keras is not installed in the Python environment running your script, or your code uses an old import path (keras.preprocessing, keras.layers.advanced_activations) that newer Keras versions removed."
-tldr: "Install into the same interpreter: `python -m pip install keras tensorflow` (or `from tensorflow import keras`). For old Keras 2 code on TensorFlow 2.16+, install `tf-keras` and set `TF_USE_LEGACY_KERAS=1`, or update imports to the Keras 3 API."
+tldr: "Install into the same interpreter: `python -m pip install keras tensorflow` (or `from tensorflow import keras`). For old Keras 2 code on TensorFlow 2.16+, install the `tf-keras` version that matches your TensorFlow and set `TF_USE_LEGACY_KERAS=1`, or update imports to the Keras 3 API."
 keywords: python modulenotfounderror no module named keras tensorflow tf.keras keras 3 tf-keras pip install keras preprocessing jupyter venv conda
 related: [python-modulenotfounderror-no-module-named-tensorflow, python-modulenotfounderror-no-module-named, python-modulenotfounderror-no-module-named-torch]
 ---
@@ -58,7 +58,7 @@ TensorFlow 2.16 and later use Keras 3, which removed several Keras 2 modules. Er
 ```text
 No module named 'keras.preprocessing.text'
 No module named 'keras.layers.advanced_activations'
-No module named 'keras.wrappers'
+No module named 'keras.wrappers.scikit_learn'
 ```
 
 Option A: update the code. For example, text preprocessing moved to layers:
@@ -71,7 +71,7 @@ from keras.utils import pad_sequences
 Option B: keep Keras 2 behaviour via the `tf-keras` package:
 
 ```bash
-python -m pip install tf-keras
+python -m pip install "tf-keras~=2.16"   # same minor version as your TensorFlow
 export TF_USE_LEGACY_KERAS=1     # set before importing tensorflow
 ```
 

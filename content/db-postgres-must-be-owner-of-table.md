@@ -36,7 +36,7 @@ Connect as the current owner or a superuser:
 ALTER TABLE users OWNER TO app_user;
 ```
 
-Remember related objects: sequences (`ALTER SEQUENCE users_id_seq OWNER TO app_user;`), views and functions have their own owners. A sequence owned by a column (`serial`/identity) follows its table when the table's owner changes.
+Indexes and sequences that belong to a column (`serial`/identity) move with the table. You can't change such a sequence on its own: PostgreSQL answers `cannot change owner of sequence`. Standalone sequences, views and functions have their own owners, so change those separately (`ALTER SEQUENCE order_numbers OWNER TO app_user;`).
 
 ## Fix 2: transfer everything owned by a role
 
@@ -46,7 +46,7 @@ To move all objects that `postgres` (or an old role) owns in the **current datab
 REASSIGN OWNED BY old_owner TO app_user;
 ```
 
-Run it in each database concerned. Be careful with `REASSIGN OWNED BY postgres`: it also reassigns other objects owned by `postgres` in that database, and it fails for objects required by the system. In that case, change owners per table with a loop:
+Run it in each database concerned. Be careful with `REASSIGN OWNED BY postgres`: if `postgres` is the role that created the cluster, it fails with `cannot reassign ownership of objects owned by role postgres because they are required by the database system`. In that case, change owners per table with a loop:
 
 ```sql
 DO $$
@@ -82,10 +82,11 @@ For a plain SQL dump, create it with `pg_dump --no-owner` and run it as `app_use
 
 ## Fix 5: managed databases (RDS, Cloud SQL, Azure)
 
-The admin user on managed services is not a true superuser. It can still run `ALTER TABLE ... OWNER TO` if it is a member of both the current owner role and the new owner role, so grant those memberships first:
+The admin user on managed services is not a true superuser. It can still run `ALTER TABLE ... OWNER TO` if it is a member of both the current owner role and the new owner role, and if the new owner has `CREATE` on the schema. Grant those first:
 
 ```sql
 GRANT old_owner TO admin_user;
 GRANT app_user TO admin_user;
+GRANT CREATE ON SCHEMA public TO app_user;
 ALTER TABLE users OWNER TO app_user;
 ```

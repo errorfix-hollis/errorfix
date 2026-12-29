@@ -62,9 +62,9 @@ np.array([2**70], dtype=float)       # approximate
 np.array([2**70], dtype=object)      # exact Python ints, slower
 ```
 
-The exact message differs between NumPy versions (newer ones say `Python integer ... out of bounds for int64`), but the cause is the same.
+For smaller dtypes NumPy 2 words it differently, e.g. `Python integer 300 out of bounds for int8`, but the cause is the same.
 
-On Windows with NumPy 1.x, the default integer type is 32-bit, so `np.array([3_000_000_000])` style code or `dtype=int` can overflow far sooner. Specify `dtype=np.int64` explicitly, or upgrade to NumPy 2, where the default integer is 64-bit on Windows too.
+On Windows with NumPy 1.x, the default integer type is 32-bit, so `np.array([3_000_000_000], dtype=int)` overflows there but not on Linux. Specify `dtype=np.int64` explicitly, or upgrade to NumPy 2, where the default integer is 64-bit on Windows too.
 
 ## Cause 3: pandas columns with huge IDs
 
@@ -76,7 +76,7 @@ df = pd.read_csv("data.csv", dtype={"id": str})
 
 ## Cause 4: ctypes, struct and C extensions
 
-Passing a big Python int to a C function declared with `c_long`, or packing it with `struct.pack("l", ...)`, has the same limits. Use a wider type (`c_longlong`, `c_uint64`, format `"q"`/`"Q"`) that matches what the C side expects.
+C extensions that expect a `long` raise the same error. The standard library behaves differently: `struct.pack("l", ...)` raises `struct.error`, and `ctypes.c_long(...)` silently cuts the value off. Use a wider type (`c_longlong`, `c_uint64`, format `"q"`/`"Q"`) that matches what the C side expects.
 
 ## Cause 5: timestamps and sizes from bad data
 

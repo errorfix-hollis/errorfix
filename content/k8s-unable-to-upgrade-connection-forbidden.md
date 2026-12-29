@@ -16,7 +16,7 @@ related: [k8s-unable-to-upgrade-connection-container-not-found, k8s-error-from-s
 1. **kubectl to API server**: checked by RBAC (`pods/exec`, `pods/portforward`, `pods/log`).
 2. **API server to the kubelet** on the pod's node: the API server authenticates with a client certificate, and the kubelet asks the API server whether that identity may access `nodes/proxy` (and related subresources).
 
-"unable to upgrade connection" means the second hop (the streaming connection) was refused. The text in parentheses tells you whose permission is missing.
+"unable to upgrade connection" means the second hop (the streaming connection) was refused. The text in parentheses tells you whose permission is missing. Kubernetes 1.32 and later print `subresource(s)=[proxy]` instead of `subresource=proxy`.
 
 ## Cause 1: the API server's kubelet client has no permission (most common)
 

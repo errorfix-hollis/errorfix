@@ -88,10 +88,21 @@ In Next.js 14, `searchParams` is a plain object, so skip the `await`.
 
 ## Fix 4: make the route dynamic
 
-If the page should never be static, opt out of prerendering:
+If the page should never be static, opt out of prerendering. Put this in a **Server Component** `page.tsx` or `layout.tsx`; in a file with `'use client'` it has no effect and the build still fails:
 
 ```tsx
 export const dynamic = 'force-dynamic';
+```
+
+In Next.js 15 and later you can call `connection()` in the page instead. With `cacheComponents` enabled, `dynamic` isn't allowed at all.
+
+```tsx
+import { connection } from 'next/server';
+
+export default async function SearchPage() {
+  await connection();
+  return <SearchResults />;
+}
 ```
 
 With dynamic rendering, `useSearchParams()` is available during the server render, so the error goes away. You lose static caching for that route, so prefer Fix 1 when the rest of the page is static.

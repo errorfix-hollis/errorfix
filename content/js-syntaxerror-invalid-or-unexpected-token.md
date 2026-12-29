@@ -4,7 +4,7 @@ error_full: |
   Uncaught SyntaxError: Invalid or unexpected token (at app.js:12:15)
 cat: javascript
 description: "The JavaScript parser found a character it can't use at all: usually curly \"smart\" quotes, a string broken across lines, or an invisible Unicode character. Here is how to find the exact character and fix it."
-tldr: "Go to the line and column in the message. Replace curly quotes (“ ” ‘ ’) with straight quotes, use a template literal (backticks) for strings that span lines, and remove invisible characters (zero-width space, non-breaking space, BOM). Find them with `grep -nP '[^\\x00-\\x7F]' app.js`."
+tldr: "Go to the line and column in the message. Replace curly quotes (“ ” ‘ ’) with straight quotes, use a template literal (backticks) for strings that span lines, and remove invisible characters such as a zero-width space. Find them with `grep -nP '[^\\x00-\\x7F]' app.js`."
 keywords: uncaught syntaxerror invalid or unexpected token javascript smart quotes curly quotes unterminated string literal zero width space u+200b nbsp bom chrome node
 related: [js-syntaxerror-unexpected-identifier, js-syntaxerror-unexpected-end-of-input, js-uncaught-syntaxerror-unexpected-token-lt]
 ---
@@ -55,7 +55,7 @@ The same happens when a quote is missing, so the string runs to the end of the l
 
 ## Cause 3: invisible characters
 
-Zero-width space (U+200B), non-breaking space (U+00A0), a byte order mark (U+FEFF) in the middle of a file, or other control characters look like nothing in the editor but break parsing. They usually come from copy-paste out of web pages and chat apps.
+A zero-width space (U+200B) or a control character looks like nothing in the editor but breaks parsing. A non-breaking space (U+00A0) and a byte order mark (U+FEFF) are harmless here, because JavaScript treats them as whitespace. They usually come from copy-paste out of web pages and chat apps.
 
 ### Fix 3
 
@@ -69,7 +69,7 @@ Or paste the line into the [line ending and whitespace inspector](/tools/line-en
 
 ## Cause 4: a character that isn't valid JavaScript
 
-Examples: a stray `#` or `@` outside a string (`@` is only valid for decorators with a transpiler), a backslash at the start of a line, or `—` (em dash) instead of `-`:
+Examples: a stray `@` or `# ` outside a string, such as a Python-style `# comment` (`#name` without the space gives `Private field '#name' must be declared in an enclosing class` instead), a backslash at the start of a line, or `—` (em dash) instead of `-`:
 
 ```js
 const total = price — discount;   // SyntaxError: em dash
@@ -81,4 +81,4 @@ Replace it with the intended ASCII character, or put the text in a string.
 
 ## Cause 5: the file isn't JavaScript
 
-A JSON file with comments, a server-rendered template (`{{ value }}`, `<%= %>`) loaded as raw JS, or a file saved in UTF-16 can all fail this way. Open the URL from the Network tab and check what the browser actually received. If it starts with `<`, see the `Unexpected token '<'` guide instead.
+A binary file or one saved in UTF-16 fails this way when it's loaded as a script. Open the URL from the Network tab and check what the browser actually received. If it starts with `<`, see the `Unexpected token '<'` guide instead.

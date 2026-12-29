@@ -8,7 +8,7 @@ error_full: |
     Its return type 'Promise<Element>' is not a valid JSX element.
 cat: javascript
 description: "TypeScript does not accept the component's type as a JSX element: it can return undefined, it is async, or two different versions of @types/react are installed."
-tldr: "Make every code path return JSX or `null` (not undefined). If the message mentions two React types that look identical, dedupe @types/react: `npm ls @types/react`, then pin one version via `overrides` (npm) or `resolutions` (yarn). For async server components, upgrade TypeScript and @types/react."
+tldr: "Make every code path return JSX or `null` (not undefined). If the message mentions two React types that look identical, dedupe @types/react: `npm ls @types/react`, then pin one version via `overrides` (npm) or `resolutions` (yarn). For async server components, use TypeScript 5.1+ with @types/react 19."
 keywords: typescript ts2786 cannot be used as a jsx component its return type is not a valid jsx element @types/react duplicate versions async server component promise element undefined null
 related: [js-ts2322-type-is-not-assignable-to-type, js-element-type-is-invalid-expected-a-string, js-ts2741-property-is-missing-in-type-but-required-in-type]
 ---
@@ -25,7 +25,7 @@ function Header({ user }: { user?: User }) {
 }
 ```
 
-Return `null` to render nothing:
+TypeScript 5.1+ with current React types accepts `undefined` here; older versions don't. Return `null` to render nothing:
 
 ```tsx
 if (!user) return null;
@@ -63,10 +63,16 @@ export default async function Page() {
 }
 ```
 
-Older TypeScript/@types/react only allow components that return an element synchronously, so `Promise<Element>` fails. TypeScript 5.1 changed how JSX element types are checked so that libraries can allow this; update both:
+Older TypeScript/@types/react only allow components that return an element synchronously, so `Promise<Element>` fails. TypeScript 5.1 changed how JSX element types are checked so that libraries can allow this, and the React 19 types do. On React 19, update both:
 
 ```bash
 npm install -D typescript@latest @types/react@latest @types/react-dom@latest
+```
+
+The React 18 types still reject async components by default. If you stay on `@types/react` 18, load its canary types in a `.d.ts` file that `tsconfig.json` includes:
+
+```ts
+import type {} from "react/canary";
 ```
 
 In VS Code, make sure the editor uses the workspace TypeScript version ("TypeScript: Select TypeScript Version").

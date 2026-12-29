@@ -75,7 +75,7 @@ If the message lasts forever, the server is probably restarting over and over. L
 
 ## Cause 4: you connected to a standby without hot standby
 
-A streaming replica with `hot_standby = off` stays in recovery and rejects all connections with this message (newer versions word it slightly differently, e.g. "the database system is not accepting connections"). To allow read-only queries on the replica:
+A streaming replica with `hot_standby = off` stays in recovery and rejects all connections. PostgreSQL 13 and older use this message. PostgreSQL 14 and newer say `the database system is not accepting connections` with `DETAIL: Hot standby mode is disabled.` To allow read-only queries on the replica:
 
 ```ini
 # postgresql.conf on the standby

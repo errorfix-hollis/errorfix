@@ -3,14 +3,14 @@ error: "npm WARN config global `--global`, `--local` are deprecated. Use `--loca
 error_full: |
   npm WARN config global `--global`, `--local` are deprecated. Use `--location=global` instead.
 cat: npm
-description: "A short-lived npm 8 release deprecated -g/--global in favour of --location=global. The warning is harmless, and later npm versions dropped the deprecation, so upgrading npm removes it."
+description: "npm 8.11.0 and 8.12.0 deprecated -g/--global in favour of --location=global. The warning is harmless, and npm 8.12.1 dropped the deprecation, so upgrading npm removes it."
 tldr: "It's only a warning; your command still works. Upgrade npm to make it go away: `npm install -g npm@latest` (or install a current Node.js LTS, which bundles a newer npm). On Windows, if npm itself is too broken to upgrade, reinstall Node.js from the official installer."
 keywords: npm warn config global --global --local are deprecated use --location=global instead npm 8 windows npm.cmd warning upgrade npm node lts
 related: [npm-warn-deprecated, npm-eacces-permission-denied, npm-warn-ebadengine-unsupported-engine]
 ---
 ## What it means
 
-For a few releases in 2022 the npm 8 CLI printed this warning whenever `-g`, `--global` or `--local` was used, recommending `--location=global` / `--location=project` instead. The npm team later reverted that deprecation, so current npm versions accept `-g` silently again.
+npm 8.11.0 and 8.12.0 (May and June 2022) printed this warning whenever `-g`, `--global` or `--local` was used, recommending `--location=global` / `--location=project` instead. npm 8.12.1 reverted that, so newer versions accept `-g` silently again. Node.js 16.15.1, 16.16.0, 17.9.1 and 18.3.0 shipped with npm 8.11.0.
 
 The warning doesn't stop anything. If your install or command fails, look for the real `npm ERR!` lines further down.
 

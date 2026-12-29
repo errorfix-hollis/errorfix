@@ -17,7 +17,7 @@ related: [npm-eresolve-unable-to-resolve-dependency-tree, npm-ci-can-only-instal
 
 - `missing:` declared in a `package.json` but not installed
 - `invalid:` installed, but the version doesn't satisfy the range that requires it (often a **peer dependency**)
-- `extraneous:` installed in `node_modules` but not declared anywhere
+- `extraneous:` installed in `node_modules` but not declared anywhere. On its own this doesn't make `npm ls` fail; it is only listed along with the other problems
 
 You'll see this after running `npm ls` / `npm list` yourself, or from scripts and tools that call it to inspect your project. The install itself may have looked fine.
 
@@ -89,4 +89,4 @@ npm ls --depth=0
 npm ls --omit=dev
 ```
 
-`npm ls` returns a non-zero exit code for any problem, so a CI step that runs it will fail. Fix the tree instead of ignoring the exit code, or limit the check as above.
+`npm ls` returns a non-zero exit code for missing or invalid packages, so a CI step that runs it will fail. Fix the tree instead of ignoring the exit code, or limit the check as above.

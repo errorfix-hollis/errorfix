@@ -53,18 +53,19 @@ Keep ts-node and register its ESM loader explicitly:
 node --loader ts-node/esm src/index.ts
 ```
 
-Newer Node versions print an `ExperimentalWarning` about `--loader`; the script still runs. You can also enable ESM in `tsconfig.json` so the `ts-node` command uses it:
+Newer Node versions print an `ExperimentalWarning` about `--loader`; the script still runs. Your `tsconfig.json` needs ESM settings:
 
 ```json
 {
-  "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext" },
-  "ts-node": { "esm": true }
+  "compilerOptions": { "module": "NodeNext", "moduleResolution": "NodeNext" }
 }
 ```
 
 With `NodeNext` module resolution, relative imports must include the extension as it will be after compilation, e.g. `import { x } from "./util.js"` even though the file is `util.ts`.
 
-On Node 20 and later the `ts-node` command with `esm: true` has been unreliable and can still throw this error; the `node --loader ts-node/esm` form above, or tsx, works more consistently.
+Older guides add `"ts-node": { "esm": true }` and run the `ts-node` command. That works on Node 18.18, but on Node 18.20, 20 and 22 it still throws this error. Use the `node --loader ts-node/esm` form above, or tsx.
+
+ts-node 10.9.2 also doesn't work with TypeScript 7: it crashes with `Cannot read properties of undefined (reading 'fileExists')`. Stay on TypeScript 5 for ts-node, or use tsx.
 
 ## Fix 3: drop `"type": "module"`
 
@@ -83,12 +84,12 @@ Make sure the `start` script points to the `.js` file in `dist/`, not to `src/in
 
 ## Fix 5: Node's built-in type stripping
 
-Recent Node versions can run `.ts` files directly by stripping type annotations. On Node 22.6 and later it is behind a flag:
+Recent Node versions can run `.ts` files directly by stripping type annotations. It is on by default from Node 22.18 and 23.6. On Node 22.6 to 22.17 it is behind a flag:
 
 ```bash
 node --experimental-strip-types src/index.ts
 ```
 
-From Node 23.6 it is enabled by default. It only supports syntax that can be erased (no `enum`, no `namespace` with values, no parameter properties without extra flags) and doesn't read `tsconfig.json` paths, so tsx is still the more forgiving option.
+It only supports syntax that can be erased (no `enum`, no `namespace` with values, no parameter properties) and doesn't read `tsconfig.json` paths, so tsx is still the more forgiving option.
 
 Check your version with `node -v`.

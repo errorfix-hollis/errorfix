@@ -30,7 +30,7 @@ Start Port    End Port
       5380        5479
 ```
 
-If your port falls inside a range, restart WinNAT from an **Administrator** terminal, which frees its dynamic reservations:
+If your port falls inside a range, restart WinNAT from an **Administrator** terminal, which usually frees its dynamic reservations:
 
 ```bat
 net stop winnat

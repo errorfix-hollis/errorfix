@@ -62,6 +62,6 @@ Then run your upgrade again. Only delete the newest `pending-*` revision, never 
 ## Prevent it
 
 - Don't cancel Helm mid-operation; give CI jobs a timeout longer than Helm's own `--timeout`.
-- Use `--atomic` on upgrades so a failed or timed-out upgrade is rolled back automatically instead of left half-done.
+- Use `--atomic` on upgrades (Helm 4 calls it `--rollback-on-failure`; `--atomic` still works there but prints a deprecation notice) so a failed or timed-out upgrade is rolled back automatically instead of left half-done.
 - Serialize deployments of the same release in CI (one concurrent job per environment), so two pipelines never upgrade the same release at once.
 - If you use `--wait`, set a realistic `--timeout` (default is 5m) for slow rollouts.

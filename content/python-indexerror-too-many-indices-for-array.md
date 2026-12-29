@@ -50,7 +50,7 @@ data = np.loadtxt("one_line.csv", delimiter=",", ndmin=2)  # shape (1, 4)
 data[:, 1]                                                  # works
 ```
 
-`np.genfromtxt` accepts `ndmin` in recent NumPy versions; if yours doesn't, wrap the result with `np.atleast_2d`.
+`np.genfromtxt` accepts `ndmin` since NumPy 1.23; on older versions wrap the result with `np.atleast_2d`.
 
 ## Cause 3: structured arrays (named columns)
 

@@ -4,7 +4,7 @@ error_full: |
   NAME                     READY   STATUS                 RESTARTS   AGE
   api-7d9f8c6b5d-x2kqp     0/1     CreateContainerError   0          2m
 cat: kubernetes
-description: "The kubelet pulled the image and prepared the config, but the container runtime (containerd / CRI-O) failed to create the container. The real reason is in the pod events: usually no command in the image, a bad volume mount, or a runtime/node problem."
+description: "The kubelet pulled the image and prepared the config, but the container runtime (containerd / CRI-O) failed to create the container. The real reason is in the pod events: usually no command in the image, a missing seccomp or AppArmor profile, a bad volume mount (on CRI-O), or a runtime/node problem."
 tldr: "Run `kubectl describe pod POD -n NS` and read the `Failed` event under Events. Fix what it names: set `command:` if the image has no CMD/ENTRYPOINT, correct `volumeMounts` / `subPath` / `hostPath` paths, or cordon and investigate the node (`journalctl -u containerd`, disk space) if the runtime itself is failing."
 keywords: kubernetes kubectl pod createcontainererror failed to create container containerd cri-o no command specified subpath volume mount hostpath describe pod events
 related: [k8s-createcontainerconfigerror, k8s-crashloopbackoff, k8s-container-is-waiting-to-start]
@@ -45,15 +45,14 @@ containers:
 
 ## Cause 2: the command doesn't exist in the image
 
-A `command:` that points to a binary missing from the image (typo, wrong path, a shell like `/bin/bash` in an Alpine or distroless image) fails with `executable file not found in $PATH`. Depending on the runtime this appears as `CreateContainerError`, `RunContainerError` or `StartError`. Use the exact path that exists in the image, or `sh` instead of `bash` on Alpine.
+A `command:` that points to a binary missing from the image (typo, wrong path, a shell like `/bin/bash` in an Alpine or distroless image) fails with `executable file not found in $PATH`. With containerd the pod shows `RunContainerError` (alternating with `CrashLoopBackOff`), or `StartError` if `restartPolicy` is `Never`. CRI-O can fail earlier, at the create step. Use the exact path that exists in the image, or `sh` instead of `bash` on Alpine.
 
 ## Cause 3: volume mount problems
 
-The runtime creates mounts while creating the container, so mount mistakes surface here:
+Mount mistakes stop the container from starting. With containerd some of them show a different status than `CreateContainerError`:
 
-- `subPath` pointing to something that doesn't exist or is the wrong type (mounting a file onto a path that is a directory in the image, or the reverse, gives `not a directory` / `is a directory`).
-- `hostPath` with `type: Directory` or `type: File` where that path is missing on the node.
-- The same `mountPath` used twice in one container.
+- `subPath` pointing to something that doesn't exist or is the wrong type (mounting a file onto a path that is a directory in the image, or the reverse, gives `not a directory`). containerd reports `RunContainerError`.
+- `hostPath` with `type: Directory` or `type: File` where that path is missing on the node. The pod stays in `ContainerCreating` with a `FailedMount` event.
 
 ```yaml
 volumeMounts:
@@ -80,4 +79,4 @@ Full disks, an overloaded runtime and leftover containers after a crash are comm
 
 ## Cause 5: security settings the image can't satisfy
 
-`runAsNonRoot: true` with an image whose user is root (or numeric UID not set) is refused, and is reported as `CreateContainerConfigError` on most clusters. Seccomp/AppArmor profiles that don't exist on the node also block container creation. Read the event text: it names the profile or setting.
+`runAsNonRoot: true` with an image whose user is root (or numeric UID not set) is refused, and is reported as `CreateContainerConfigError`. Seccomp/AppArmor profiles that don't exist on the node also block container creation. Read the event text: it names the profile or setting.

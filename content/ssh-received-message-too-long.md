@@ -72,13 +72,13 @@ Tools started in `.bashrc` (conda init, `ssh-agent` without redirection, a `cd` 
 eval "$(ssh-agent -s)" > /dev/null
 ```
 
-## Workaround: legacy scp
+## `scp -O` is not a workaround
 
-Until the startup files are fixed, `scp -O` uses the old SCP protocol, which tolerates some output (it can still fail). `rsync` is affected by the same problem, so fix the shell output rather than relying on workarounds.
+`scp -O` switches to the old SCP protocol, but that breaks on the same output: it prints the text and exits without copying the file. `rsync` over SSH fails too, so fix the shell output.
 
 ## Server side: SFTP subsystem
 
-If the account has no shell output at all and still fails, check the server's `/etc/ssh/sshd_config`. `Subsystem sftp internal-sftp` does not start the user's shell, so startup files cannot interfere:
+If you can't change the user's startup files but manage the server, set this in `/etc/ssh/sshd_config`. `internal-sftp` does not start the user's shell, so startup files cannot interfere with `sftp` or `scp`:
 
 ```
 Subsystem sftp internal-sftp

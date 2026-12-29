@@ -67,13 +67,15 @@ Only do this if it's true everywhere the type is used; otherwise every reader no
 
 ## Fix 3: deleting dynamic keys from a dictionary
 
-For maps of arbitrary keys, use an index signature or `Record` with optional values, which allows `delete`:
+For maps of arbitrary keys, use an index signature or `Record<string, ...>`, which allows `delete`:
 
 ```ts
 const cache: Record<string, number> = {};
 cache["a"] = 1;
 delete cache["a"];   // OK: index signature properties can be deleted
 ```
+
+A `Record` with fixed keys, such as `Record<"a" | "b", number>`, makes every key required, so `delete` gives TS2790. Use `Partial<Record<"a" | "b", number>>` there.
 
 Better still, use a `Map`, which is built for adding and removing keys:
 

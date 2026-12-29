@@ -36,7 +36,7 @@ A default host like `x86_64-pc-windows-msvc` needs the MSVC build tools.
 cargo build
 ```
 
-Recent rustup versions offer to install the build tools for you when you run `rustup-init.exe` on a machine without them; re-running the installer is another way to get them.
+`rustup-init.exe` offers to install the prerequisites when it finds no Visual Studio. It installs Visual Studio **Community**, which isn't free for every company, so check the license terms first.
 
 With winget you can install the build tools from the command line:
 

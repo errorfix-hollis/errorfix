@@ -2,8 +2,8 @@
 error: "ERROR: missing FROM-clause entry for table"
 error_full: |
   ERROR:  missing FROM-clause entry for table "u"
-  LINE 1: SELECT u.name, o.total FROM users JOIN orders o ON o.user_id = u.id;
-                 ^
+  LINE 1: ....name, o.total FROM users JOIN orders o ON o.user_id = u.id;
+                                                                    ^
 cat: database
 description: "PostgreSQL found a table name or alias in your query (like `u.name`) that isn't defined in that query's FROM clause. Usually a missing or mismatched alias, a table referenced in the wrong subquery, or MySQL-style UPDATE/DELETE joins. Here's how to fix each."
 tldr: "Every `x.column` needs `x` to appear in the FROM/JOIN of the same query level, as a table name or alias. Add the alias (`FROM users u`), or use the alias consistently: once you write `FROM users u`, refer to `u.id`, not `users.id`. For UPDATE with joins use `UPDATE t SET ... FROM other o WHERE o.id = t.other_id`; for DELETE use `DELETE FROM t USING other o WHERE ...`."
@@ -12,7 +12,7 @@ related: [db-postgres-column-does-not-exist, db-postgres-syntax-error-at-or-near
 ---
 ## What it means
 
-In `table.column`, the part before the dot must name something in the `FROM` list of the *same* query (or an outer query, for correlated subqueries). PostgreSQL reports `missing FROM-clause entry` when it doesn't. It's PostgreSQL's equivalent of MySQL's `Unknown column 'u.name' in 'field list'`. The caret in `LINE 1:` points at the first unknown reference.
+In `table.column`, the part before the dot must name something in the `FROM` list of the *same* query (or an outer query, for correlated subqueries). PostgreSQL reports `missing FROM-clause entry` when it doesn't. It's PostgreSQL's equivalent of MySQL's `Unknown column 'u.name' in 'field list'`. The caret in `LINE 1:` points at one unknown reference. PostgreSQL checks `JOIN` conditions before the select list, so it isn't always the first one in the text.
 
 ## Cause 1: alias used but never defined
 
