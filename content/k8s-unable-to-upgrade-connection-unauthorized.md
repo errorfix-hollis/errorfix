@@ -19,7 +19,7 @@ kubectl get pods             # works: only talks to the API server
 kubectl exec -it mypod -- sh # fails: API server -> kubelet
 ```
 
-Compare with `unable to upgrade connection: Forbidden`, which is about *your* RBAC permissions (`pods/exec`). And if `kubectl get pods` also fails with Unauthorized, the problem is your kubeconfig, not the kubelet.
+Compare with `unable to upgrade connection: Forbidden`, where the kubelet accepted the identity but it lacks permission; the message names the user, usually the API server's kubelet client. And if `kubectl get pods` also fails with Unauthorized, the problem is your kubeconfig, not the kubelet.
 
 ## Cause 1: expired apiserver-kubelet-client certificate (kubeadm)
 

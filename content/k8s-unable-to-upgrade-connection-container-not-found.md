@@ -15,7 +15,7 @@ related: [k8s-crashloopbackoff, k8s-a-container-name-must-be-specified-for-pod, 
 Other variants from the same step:
 
 - `unable to upgrade connection: pod does not exist` — the pod was deleted or replaced (new name) between `get` and `exec`.
-- `unable to upgrade connection: Forbidden` — RBAC; you need `create` on `pods/exec`.
+- `unable to upgrade connection: Forbidden (user=...)`: the kubelet refused the user named in the parentheses, usually the API server's own kubelet client. See [unable to upgrade connection: Forbidden](/kubernetes/k8s-unable-to-upgrade-connection-forbidden/).
 
 ## Step 1: look at the pod's state
 
