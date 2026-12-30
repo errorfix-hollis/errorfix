@@ -22,7 +22,7 @@ This is the compile-time sibling of [UnsupportedClassVersionError](/java/java-un
 
 ```bash
 mvn -v                  # "Java version: 11.0.21, vendor..., runtime: /usr/lib/jvm/..."
-./gradlew -version      # "Launcher JVM" / "Daemon JVM"
+./gradlew -version      # look at the JVM lines
 echo $JAVA_HOME
 javac -version
 ```
@@ -49,9 +49,9 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 17)
 
 **Windows**: set the `JAVA_HOME` environment variable to e.g. `C:\Program Files\Eclipse Adoptium\jdk-17...` and put `%JAVA_HOME%\bin` first in `Path`, then open a new terminal.
 
-Add the export to `~/.bashrc`/`~/.zshrc` to keep it. SDKMAN (`sdk use java 17.0.9-tem`) also works well for switching.
+Add the export to `~/.bashrc`/`~/.zshrc` to keep it. SDKMAN (`sdk list java`, then `sdk use java <identifier>`) also works well for switching.
 
-## Fix 2: lower the target instead
+## Fix 2: lower the target, or use a Gradle toolchain
 
 If you must build with the older JDK and don't use newer language features, set the target to match it.
 
@@ -63,7 +63,7 @@ Maven:
 </properties>
 ```
 
-Gradle (Kotlin DSL):
+Gradle (Kotlin DSL), selecting the JDK instead of lowering the target:
 
 ```kotlin
 java {
@@ -82,7 +82,7 @@ IntelliJ IDEA uses several separate JDK settings:
 - **File → Project Structure → Project → SDK** and language level.
 - **Settings → Build, Execution, Deployment → Build Tools → Maven → Runner → JRE**.
 - **Settings → Build Tools → Gradle → Gradle JVM**.
-- **Settings → Java Compiler → Per-module bytecode version**.
+- **Settings → Build, Execution, Deployment → Compiler → Java Compiler → Per-module bytecode version**.
 
 In VS Code, set `java.configuration.runtimes` or `java.jdt.ls.java.home`. In Eclipse, **Window → Preferences → Java → Installed JREs** and the project's compiler compliance level.
 

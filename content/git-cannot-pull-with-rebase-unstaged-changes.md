@@ -2,10 +2,10 @@
 error: "error: cannot pull with rebase: You have unstaged changes."
 error_full: |
   error: cannot pull with rebase: You have unstaged changes.
-  error: please commit or stash them.
+  error: Please commit or stash them.
 cat: git
 description: "`git pull` is configured to rebase, and rebase refuses to start while the working tree has uncommitted changes. Stash or commit them first, or let Git do it with `--autostash`."
-tldr: "Run `git pull --rebase --autostash` (or `git stash && git pull && git stash pop`). To make it permanent: `git config --global rebase.autoStash true`. If the changes are junk, discard them with `git restore .`."
+tldr: "Run `git pull --rebase --autostash` (or `git stash && git pull && git stash pop`). To make it permanent: `git config --global rebase.autoStash true`. If the changes are junk, discard them with `git restore --staged --worktree .` (can't be undone)."
 keywords: git cannot pull with rebase you have unstaged changes please commit or stash them autostash pull.rebase git stash pop uncommitted changes
 related: [git-your-local-changes-would-be-overwritten, git-not-possible-to-fast-forward-aborting, git-merge-conflict]
 ---
@@ -60,9 +60,8 @@ You can tidy the WIP commit later with `git commit --amend` or an interactive re
 Only if you're sure you don't need them:
 
 ```bash
-git restore .              # discard modifications to tracked files
-git restore --staged .     # unstage
-git clean -fd              # delete untracked files/dirs (careful)
+git restore --staged --worktree .   # discard staged and unstaged changes to tracked files
+git clean -fd                       # delete untracked files/dirs (careful)
 git pull
 ```
 
@@ -84,7 +83,7 @@ If you don't want `git pull` to rebase at all:
 
 ```bash
 git config --global pull.rebase false   # merge
-git config --global pull.ff only        # or: only fast-forward, fail otherwise
+git config --global pull.ff only        # optional, in addition: only fast-forward, fail otherwise
 ```
 
 Merging also refuses to overwrite local changes in files it needs to update, but it doesn't require a fully clean tree.

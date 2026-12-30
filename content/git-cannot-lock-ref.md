@@ -7,7 +7,7 @@ error_full: |
    ! [new branch]      feature    -> origin/feature  (unable to update local ref)
 cat: git
 description: Git couldn't update a branch or remote-tracking ref. Typically stale remote-tracking branches conflict with new names (feature vs feature/login), a leftover .lock file exists, or the ref changed underneath (another git process, case-insensitive filesystem).
-tldr: "Run `git remote prune origin` (or `git fetch --prune`), then fetch again. If it says `.lock: File exists`, make sure no git process is running and delete that lock file. For `is at X but expected Y`, run `git gc --prune=now` and `git update-ref -d refs/remotes/origin/BRANCH`, then `git fetch`."
+tldr: "Run `git remote prune origin` (or `git fetch --prune`), then fetch again. If it says `.lock: File exists`, make sure no git process is running and delete that lock file. For `is at X but expected Y`, run `git fetch` again; if it keeps failing, `git update-ref -d refs/remotes/origin/BRANCH` and fetch once more."
 keywords: git error cannot lock ref unable to update local ref is at but expected exists cannot create git remote prune origin fetch --prune lock file exists packed-refs case insensitive
 related: [git-index-lock-file-exists, git-failed-to-push-some-refs, git-not-possible-to-fast-forward-aborting]
 ---
@@ -64,12 +64,15 @@ find .git -name "*.lock"
 
 ## Fix 3: `is at <sha> but expected <sha>`
 
-The ref changed between Git reading and writing it — often a concurrent fetch, or a corrupted/duplicate entry between loose refs and `packed-refs`. Clean up and retry:
+The ref changed between Git reading and writing it — usually two fetches running at once (an IDE's background fetch plus yours). The other process already did the update, so just retry:
 
 ```bash
-git gc --prune=now
 git fetch
 ```
+
+If it comes back every time on macOS or Windows, look at Fix 4: two branches that differ only in case give the same message.
+
+Avoid `git gc --prune=now`, which is often suggested for this: it permanently deletes unreachable objects, and Git's docs warn it can corrupt the repository if another process is writing at the same time.
 
 If one remote-tracking ref stays broken, delete it; the next fetch recreates it:
 
@@ -80,11 +83,20 @@ git fetch
 
 ## Fix 4: case-insensitive filesystems (macOS, Windows)
 
-If the remote has both `Feature/x` and `feature/x`, they map to the same path on macOS/Windows and the fetch fails with a lock error. Ask the team to delete one of them on the remote. Locally, prune and pack refs so they're not stored as files:
+If the remote has both `Feature/x` and `feature/x`, they map to the same path on macOS/Windows, and the fetch fails with `is at ... but expected ...` or keeps "updating" the same branches every time. `Feature` next to `feature/x` fails with the `exists; cannot create` message. Pruning or `git pack-refs` doesn't help, because the next fetch writes the files again.
+
+The real fix is to rename or delete one of the branches on the remote. Until then, skip the one you don't need (Git 2.29+):
 
 ```bash
-git fetch --prune
-git pack-refs --all
+git config --add remote.origin.fetch '^refs/heads/feature/x'
+git update-ref -d refs/remotes/origin/feature/x
+git fetch
+```
+
+Or switch the clone to the reftable format, which doesn't store refs as files (Git 2.46+; other Git tools and IDEs may not support it yet):
+
+```bash
+git refs migrate --ref-format=reftable
 ```
 
 ## Fix 5: push errors from the server

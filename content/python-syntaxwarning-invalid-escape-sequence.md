@@ -11,13 +11,15 @@ related: [python-syntaxerror-unicode-error-unicodeescape-codec-cant-decode-bytes
 ---
 ## What it means
 
-In a regular Python string, a backslash starts an escape sequence: `\n`, `\t`, `\\`, `\"`, `\x41`, `\u00e9`, and so on. When the backslash is followed by something that isn't a recognised escape — `\d`, `\s`, `\w`, `\.`, `\(`, `\p`, `\U` in some contexts — Python keeps the backslash as-is, but warns that this is invalid.
+In a regular Python string, a backslash starts an escape sequence: `\n`, `\t`, `\\`, `\"`, `\x41`, `\u00e9`, and so on. When the backslash is followed by something that isn't a recognised escape — `\d`, `\s`, `\w`, `\.`, `\(`, `\p` — Python keeps the backslash as-is, but warns that this is invalid.
 
 - Python 3.6–3.11: `DeprecationWarning` (hidden by default).
 - Python 3.12+: `SyntaxWarning`, printed when the file is compiled.
 - A future Python version will make it a `SyntaxError`.
 
-The string still works today, which is why the code "ran fine before". The warning is shown once per file when the `.pyc` is compiled, so it may appear only on first run.
+The string still works today, which is why the code "ran fine before". For imported modules the warning appears only when the `.pyc` is compiled, so usually just on the first run. The script you start directly is compiled, and warns, every time.
+
+Python 3.14 words it differently: `SyntaxWarning: "\d" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\d"?`
 
 ## Fix 1: regular expressions — use raw strings
 
@@ -70,13 +72,15 @@ If you wanted a literal backslash followed by a character, double it: `"\\d"`. I
 
 ## Find all occurrences
 
-Compile the whole project with warnings turned into errors to list every file and line:
+Recompile the whole project (Python 3.12+) to print the warnings for every file:
 
 ```bash
-python -W error::SyntaxWarning -m compileall -f -q .
+python -m compileall -f -q .
 ```
 
-Linters catch this too: ruff/pycodestyle rule `W605` (invalid escape sequence). `ruff check --select W605 --fix .` can rewrite many of them automatically.
+In CI, `python -W error::SyntaxWarning -m compileall -f -q .` makes the command fail instead, but it stops at the first problem in each file.
+
+Linters catch this too: ruff/pycodestyle rule `W605` (invalid escape sequence). `ruff check --select W605 --fix .` can rewrite them automatically. Review the diff for Windows paths: in `"C:\Projects\new"` it fixes `\P`, but `\n` is a valid escape and stays a newline.
 
 ## Warnings from installed packages
 

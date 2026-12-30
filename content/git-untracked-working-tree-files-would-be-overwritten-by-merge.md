@@ -16,7 +16,9 @@ related: [git-your-local-changes-would-be-overwritten, git-merge-conflict, git-c
 
 An *untracked* file is in your working directory but has never been committed (`git status` shows it under "Untracked files"). The incoming commit adds a file at the same path. Git has no copy of your version, so overwriting it would lose data permanently. It aborts instead and leaves everything as it was.
 
-Common reasons: you created the file by hand before someone committed it, a build step generated it, or a file was removed from `.gitignore` upstream and committed.
+Common reasons: you created the file by hand before someone committed it, or a build step generated it.
+
+**Ignored files don't get this protection.** If your copy matches a `.gitignore` rule, Git overwrites it without asking, so back up things like a local `.env` before pulling a branch that tracks them.
 
 The same message appears with `by checkout` when switching branches, and with `git rebase`.
 
@@ -26,7 +28,7 @@ First check whether your copy differs from the incoming one:
 
 ```bash
 git fetch
-git diff --no-index config/settings.json <(git show origin/main:config/settings.json)
+git show origin/main:config/settings.json | diff config/settings.json -
 ```
 
 If you don't need them, delete just those files and pull again:
@@ -48,7 +50,7 @@ git pull
 `git clean` deletes untracked files. Always do a dry run first:
 
 ```bash
-git clean -n            # list what would be deleted
+git clean -nd           # list what would be deleted (without -d, untracked folders aren't listed)
 git clean -f            # delete untracked files
 git clean -fd           # ... and untracked directories
 ```
@@ -63,7 +65,13 @@ git pull
 git stash pop
 ```
 
-`stash pop` may then report conflicts for those files; resolve as usual. Plain `git stash` ignores untracked files, which is why it doesn't help on its own.
+If the pull added the same files, `stash pop` stops with `already exists, no checkout` and `could not restore untracked files from stash`. Nothing is lost, the stash is kept. Get your version of a file out of it with:
+
+```bash
+git show 'stash@{0}^3:config/settings.json' > settings.mine.json
+```
+
+Run `git stash drop` once you have what you need. Plain `git stash` ignores untracked files, which is why it doesn't help on its own.
 
 ## Fix 4: take the remote version of everything
 
@@ -75,7 +83,7 @@ git reset --hard origin/main
 git clean -fd
 ```
 
-This discards all local commits and changes. For checkout between branches, `git checkout -f other-branch` overwrites untracked files that conflict.
+This discards all local commits and changes, and overwrites or deletes your untracked files. For checkout between branches, `git checkout -f other-branch` overwrites untracked files that conflict.
 
 ## Prevent it
 

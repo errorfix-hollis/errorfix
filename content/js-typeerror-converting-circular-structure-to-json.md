@@ -7,8 +7,8 @@ error_full: |
       --- property 'parent' closes the circle
       at JSON.stringify (<anonymous>)
 cat: javascript
-description: "JSON.stringify was given an object that references itself somewhere in its graph. Common culprits are Express req/res objects, DOM nodes, React events, Axios errors and Mongoose documents."
-tldr: "Stringify only the data you need (e.g. `res.json(user.toObject())` or `JSON.stringify({ message: err.message, status: err.response?.status })`) instead of whole framework objects. If you really need the whole graph, use a replacer that drops repeated references, or `util.inspect` for logging."
+description: "JSON.stringify was given an object that references itself somewhere in its graph. Common culprits are Express req/res objects, whole Axios responses, DOM nodes, React events and Mongoose queries that weren't awaited."
+tldr: "Stringify only the data you need (e.g. `res.json(response.data)` or `JSON.stringify({ message: err.message, status: err.response?.status })`), not whole request, response or framework objects. If you really need the whole graph, use a replacer that drops repeated references, or `util.inspect` for logging."
 keywords: javascript typeerror converting circular structure to json json.stringify circular reference starting at object with constructor closes the circle express req res axios error mongoose socket node
 related: [js-unexpected-token-in-json, js-cannot-read-properties-of-undefined, python-object-of-type-is-not-json-serializable]
 ---
@@ -22,7 +22,7 @@ JSON is a tree; it can't represent an object that points back to itself. When `J
 --- property '_httpMessage' closes the circle
 ```
 
-`ClientRequest`/`Socket` → you're serializing an HTTP request or an Axios error. `HTMLDivElement`/`FiberNode` → a DOM node or React internals.
+`ClientRequest`/`Socket` → you're serializing an HTTP request or a whole Axios response. `HTMLDivElement`/`FiberNode` → a DOM node or React internals.
 
 Minimal reproduction:
 
@@ -44,20 +44,28 @@ Send plain data:
 
 ```js
 res.json({ query: req.query, body: req.body });
-// Mongoose: .lean() returns a plain object instead of a document
+// Mongoose: await the query. Documents serialize fine, a Query object doesn't
 const user = await User.findById(id).lean();
 res.json(user);
 ```
 
-## Cause 2: logging or returning an Axios / fetch error
+## Cause 2: serializing a whole Axios response
 
-An Axios error contains `config`, `request` (a `ClientRequest` with a socket) and `response`:
+An Axios response contains `request` (a `ClientRequest` with a socket) next to your data:
+
+```js
+const response = await axios.get(url);
+res.json(response);        // TypeError
+res.json(response.data);   // right
+```
+
+For errors, `err.request`, `err.response` and a copy like `{ ...err }` fail the same way. `JSON.stringify(err)` itself works, because Axios errors have a `toJSON()` method, but its output includes `err.config` with your request headers (and any `Authorization` token). Pick the fields yourself:
 
 ```js
 try {
   await axios.get(url);
 } catch (err) {
-  // wrong: res.status(500).json(err)
+  // don't send err itself: it leaks the request config
   res.status(500).json({
     message: err.message,
     status: err.response?.status,
@@ -65,8 +73,6 @@ try {
   });
 }
 ```
-
-Axios errors also have `err.toJSON()` which returns a safe summary.
 
 ## Cause 3: React events, refs or DOM elements in state
 

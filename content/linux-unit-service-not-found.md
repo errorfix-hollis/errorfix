@@ -5,14 +5,14 @@ error_full: |
   Failed to restart myapp.service: Unit myapp.service not found.
   Unit docker.service could not be found.
 cat: linux
-description: systemd has no unit file with that name loaded. The package isn't installed, the service has a different name, a custom unit file is in the wrong place, or systemd hasn't been reloaded after you created it.
+description: systemd has no unit file with that name. The package isn't installed, the service has a different name, a custom unit file is in the wrong place, or it's a user service.
 tldr: "Find the real name with `systemctl list-unit-files | grep -i nginx`. Install the package if missing (`sudo apt install nginx`). For your own unit, put it in `/etc/systemd/system/myapp.service`, then `sudo systemctl daemon-reload && sudo systemctl enable --now myapp`. In WSL/containers without systemd, use `service nginx start` or enable systemd."
 keywords: systemctl unit service not found failed to start could not be found systemd daemon-reload unit file /etc/systemd/system list-unit-files wsl
 related: [linux-command-not-found, linux-address-already-in-use, linux-e-unable-to-locate-package]
 ---
 ## What it means
 
-`systemctl start foo` asks systemd for the unit `foo.service`. systemd only knows units whose files are in its search paths (`/etc/systemd/system/`, `/run/systemd/system/`, `/lib/systemd/system/` or `/usr/lib/systemd/system/`) and that it has loaded since the last reload. If none match, you get `Unit ... not found`.
+`systemctl start foo` asks systemd for the unit `foo.service`. systemd only knows units whose files are in its search paths (`/etc/systemd/system/`, `/run/systemd/system/`, `/lib/systemd/system/` or `/usr/lib/systemd/system/`). If none match, you get `Unit ... not found`.
 
 Search for anything similar:
 
@@ -78,7 +78,7 @@ Files in your home directory, or with the wrong extension (`myapp.conf`, `myapp.
 
 ## Cause 4: you forgot `daemon-reload`
 
-After creating, renaming or editing a unit file, systemd keeps using its old view until:
+Current systemd versions (tested on 255) find a brand-new unit file without a reload, so this is rarely the reason for "not found". After *editing* a unit, though, systemd keeps running the old definition and warns that the file `changed on disk` until you run:
 
 ```bash
 sudo systemctl daemon-reload
@@ -103,7 +103,7 @@ Containers normally run without systemd, and older WSL setups too, where you'll 
 sudo service nginx start
 ```
 
-On WSL2 you can enable systemd by adding this to `/etc/wsl.conf`, then running `wsl --shutdown` from Windows:
+On WSL2 you can enable systemd by adding this to `/etc/wsl.conf` (WSL 0.67.6 or newer), then running `wsl --shutdown` from Windows:
 
 ```ini
 [boot]

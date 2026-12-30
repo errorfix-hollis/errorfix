@@ -39,8 +39,7 @@ git remote set-url origin https://github.com/user/repo.git
 A proxy configured for an office network breaks Git at home (and vice versa). The error then often names the *proxy* host: `Could not resolve proxy: proxy.corp.local`.
 
 ```bash
-git config --global --get http.proxy
-git config --global --get https.proxy
+git config --show-origin --get-regexp '^http\..*proxy'
 env | grep -i proxy
 ```
 
@@ -48,11 +47,10 @@ Remove stale settings:
 
 ```bash
 git config --global --unset http.proxy
-git config --global --unset https.proxy
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY
 ```
 
-Or set the correct one:
+Git has no `https.proxy` setting; `http.proxy` covers both `http://` and `https://` remotes. To set the correct one:
 
 ```bash
 git config --global http.proxy http://user:pass@proxy.example.com:8080
@@ -82,7 +80,7 @@ sudo rm /etc/resolv.conf
 echo "nameserver 1.1.1.1" | sudo tee /etc/resolv.conf
 ```
 
-Then run `wsl --shutdown` from Windows and reopen. On newer WSL you can instead enable `dnsTunneling=true` under `[wsl2]` in `%UserProfile%\.wslconfig`. More on Linux DNS in [Temporary failure in name resolution](/linux/linux-temporary-failure-in-name-resolution/).
+Then run `wsl --shutdown` from Windows and reopen. Newer WSL versions avoid most of this with DNS tunneling, which is on by default; check that `%UserProfile%\.wslconfig` doesn't set `dnsTunneling=false`. More on Linux DNS in [Temporary failure in name resolution](/linux/linux-temporary-failure-in-name-resolution/).
 
 ## Cause 4: VPN, firewall or captive portal
 
@@ -107,7 +105,7 @@ resolvectl flush-caches
 
 ## Workaround: use SSH instead of HTTPS
 
-This doesn't fix DNS (SSH needs to resolve `github.com` too), but if only HTTPS is blocked by a proxy, SSH over port 443 often works:
+This doesn't fix DNS (SSH has to resolve `ssh.github.com` too), but if only HTTPS is blocked by a proxy, SSH over port 443 often works:
 
 ```
 # ~/.ssh/config

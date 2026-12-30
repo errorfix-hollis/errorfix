@@ -81,14 +81,14 @@ The change isn't always visible in the loop body. A helper, a callback, or a cac
 
 Another thread modifying a shared dict while one thread iterates causes the same error intermittently. Iterate over a snapshot (`for k, v in list(shared.items()):`) or guard access with a `threading.Lock`.
 
-## Sets and `os.environ`
+## Sets and `sys.modules`
 
 ```python
 s = {1, 2, 3, 4}
 s = {x for x in s if x % 2}     # instead of s.remove() inside the loop
 ```
 
-`os.environ` and objects like `sys.modules` are dict-like and fail the same way when modified during iteration; use `list(os.environ)` for the loop.
+`sys.modules` is a plain dict and fails the same way when an import happens during the loop; use `list(sys.modules)`. `os.environ` is an exception: looping over it already uses a snapshot of the keys, so changing it inside `for k in os.environ:` is safe.
 
 ## Note on lists
 

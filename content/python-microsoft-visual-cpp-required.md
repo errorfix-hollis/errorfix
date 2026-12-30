@@ -19,13 +19,13 @@ python -m pip install --upgrade pip setuptools wheel
 python -m pip install package-name
 ```
 
-If it still compiles, check the package's PyPI page under *Download files*: is there a `.whl` for your Python (e.g. `cp313`) and for `win_amd64`? A brand-new Python release often doesn't have wheels yet for every package. Installing the previous Python version (e.g. 3.12 instead of 3.13) fixes it immediately.
+If it still compiles, check the package's PyPI page under *Download files*: is there a `.whl` for your Python (e.g. `cp314`) and for `win_amd64`? A brand-new Python release often doesn't have wheels yet for every package. Installing the previous Python version (e.g. 3.14 instead of 3.15) usually fixes it.
 
 Also check you're not using 32-bit Python by accident: `python -c "import struct; print(struct.calcsize('P')*8)"` should print 64.
 
 ## Fix 2: an alternative package
 
-Some packages have a binary variant: `psycopg2-binary` instead of `psycopg2`, `opencv-python-headless`, etc.
+If the package has no wheel for your setup, look for a pure-Python alternative that needs no compiler, such as `PyMySQL` instead of `mysqlclient`. An older or newer release of the same package may also have a wheel: check *Release history* on PyPI.
 
 ## Fix 3: install the compiler
 

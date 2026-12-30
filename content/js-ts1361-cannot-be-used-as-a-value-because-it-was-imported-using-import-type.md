@@ -64,20 +64,22 @@ export type { UserProps } from "./user";
 
 ## Fix 3: a linter or IDE added `type` automatically
 
-`@typescript-eslint/consistent-type-imports`, Biome's `useImportType`, or VS Code's *Organize imports* add `type` when a name is only used as a type at that moment. After you add `new User()` later, the import is wrong. Just remove `type`; the lint rule will accept it now that it's a value usage.
+`@typescript-eslint/consistent-type-imports`, Biome's `useImportType`, or VS Code with `preferTypeOnlyAutoImports` turned on add `type` when a name is only used as a type at that moment. After you add `new User()` later, the import is wrong. Just remove `type`; the lint rule will accept it now that it's a value usage.
 
-If the auto-fix keeps re-adding it, check for decorators: with `emitDecoratorMetadata` (NestJS, TypeORM, Angular DI) a class used only in a constructor parameter type **is** needed at runtime, but linters can't see that. Configure the rule:
+If the auto-fix keeps re-adding it, check for decorators: with `emitDecoratorMetadata` (NestJS, TypeORM, Angular DI) a class used only in a constructor parameter type **is** needed at runtime, but the linter can't see that by default. Tell the typescript-eslint parser about your decorator settings (it needs both options), and the rule leaves those imports alone:
 
 ```js
 // eslint.config.js
+languageOptions: {
+  parserOptions: {
+    experimentalDecorators: true,
+    emitDecoratorMetadata: true
+  }
+},
 rules: {
-  "@typescript-eslint/consistent-type-imports": ["error", {
-    fixStyle: "inline-type-imports"
-  }]
+  "@typescript-eslint/consistent-type-imports": "error"
 }
 ```
-
-and for decorator-heavy code consider `parserOptions.emitDecoratorMetadata: true` so the rule knows.
 
 ## Fix 4: you really only need the type
 

@@ -12,7 +12,7 @@ related: [git-updates-were-rejected-because-the-tag-already-exists, git-cannot-l
 ---
 ## What it means
 
-Tags are supposed to be immutable. Since Git 2.20, `git fetch` and `git pull` no longer silently update a local tag when the remote tag with the same name points to a different commit. Instead they print `would clobber existing tag` and leave your local tag alone. The rest of the fetch still succeeds, but `git pull` may report an error exit code, which breaks scripts and CI.
+Tags are supposed to be immutable. Since Git 2.20, `git fetch` and `git pull` no longer silently update a local tag when the remote tag with the same name points to a different commit. Instead they print `would clobber existing tag` and leave your local tag alone. The other refs are still fetched, but the command exits with an error, which breaks scripts and CI, and `git pull --tags` stops before it merges anything. (A plain `git fetch` doesn't update tags you already have, so it doesn't complain.)
 
 It happens when someone:
 
@@ -70,7 +70,7 @@ In CI the error usually comes from a cached checkout plus a moved tag. Options:
 git fetch --tags --force --prune --prune-tags
 ```
 
-`--prune-tags` also deletes local tags that no longer exist on the remote. In GitHub Actions, `actions/checkout` with `fetch-tags: true` performs a fresh fetch; for self-hosted runners with persistent workspaces, add the command above before using tags.
+`--prune-tags` also deletes local tags that don't exist on the remote, including ones you never pushed. In GitHub Actions, `actions/checkout` with `fetch-tags: true` performs a fresh fetch; for self-hosted runners with persistent workspaces, add the command above before using tags.
 
 To make fetches always overwrite tags from a specific remote, set a forced refspec:
 
@@ -78,7 +78,7 @@ To make fetches always overwrite tags from a specific remote, set a forced refsp
 git config --add remote.origin.fetch "+refs/tags/*:refs/tags/*"
 ```
 
-The leading `+` means force for those refs.
+The leading `+` means force for those refs. Careful if you also use `git fetch --prune` or `fetch.prune=true`: with this refspec, pruning deletes every local tag that isn't on the remote, including ones you haven't pushed yet.
 
 ## Avoiding it
 

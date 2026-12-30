@@ -13,12 +13,14 @@ related: [ssh-no-matching-host-key-type-found, ssh-permission-denied-publickey, 
 
 An RSA key can be used with three signature algorithms: `ssh-rsa` (SHA-1), `rsa-sha2-256` and `rsa-sha2-512`. OpenSSH 8.8 (2021) disabled `ssh-rsa` by default because SHA-1 is broken. When the client connects to a server that only supports `ssh-rsa` signatures for user keys — typically OpenSSH older than 7.2, or old appliances, Gerrit/Bitbucket Server versions, embedded devices — there's no algorithm both sides accept, so the client skips the key and authentication falls through to `Permission denied (publickey)`.
 
+Newer clients (seen with OpenSSH 9.6) skip the key silently: you only get `Permission denied (publickey)`, and `ssh -v` shows `Skipping ssh-rsa key ... corresponding algorithm not supported by server`. The fixes are the same.
+
 The same happens in reverse with up-to-date servers and old clients, and on newer RHEL/Fedora systems where the crypto policy disables SHA-1.
 
 Confirm with verbose output:
 
 ```bash
-ssh -v user@host 2>&1 | grep -Ei "sign_and_send|server-sig-algs|Offering"
+ssh -v user@host 2>&1 | grep -Ei "sign_and_send|server-sig-algs|Offering|Skipping"
 ```
 
 If the server's `server-sig-algs` list is missing or doesn't contain `rsa-sha2-256`, it's an old server.
@@ -56,14 +58,13 @@ One-off on the command line:
 ssh -o PubkeyAcceptedAlgorithms=+ssh-rsa -o HostkeyAlgorithms=+ssh-rsa user@host
 ```
 
-For Git: `GIT_SSH_COMMAND="ssh -o PubkeyAcceptedAlgorithms=+ssh-rsa" git fetch`.
+For Git: `GIT_SSH_COMMAND="ssh -o PubkeyAcceptedAlgorithms=+ssh-rsa -o HostkeyAlgorithms=+ssh-rsa" git fetch`.
 
 ## Fix 4: RHEL / Fedora / CentOS Stream crypto policy
 
-On RHEL 9 and Fedora 33+, the system-wide policy blocks SHA-1 signatures even with the config above. Options, from narrowest to broadest:
+On RHEL 9 and Fedora 33+, the default system-wide crypto policy disables SHA-1 signatures. Try the `~/.ssh/config` option above first. If the key is still refused, RHEL 9 has a subpolicy that allows SHA-1 again:
 
 ```bash
-# per user: the ~/.ssh/config option above usually suffices; if not
 sudo update-crypto-policies --set DEFAULT:SHA1   # system-wide, weaker
 ```
 
@@ -71,4 +72,4 @@ Prefer moving to ed25519 or ECDSA keys rather than lowering the policy.
 
 ## Fix 5: an old ssh-agent or key format
 
-Very old agents (or some Windows agents like old Pageant) can't produce `rsa-sha2` signatures. Update the agent (PuTTY 0.75+), or bypass it with `ssh -o IdentitiesOnly=yes -i ~/.ssh/id_rsa user@host`. A key in an unexpected format may also fail to load; see [Load key: invalid format](/ssh/ssh-load-key-invalid-format/).
+Very old agents (or some Windows agents like old Pageant) can't produce `rsa-sha2` signatures. Update the agent (PuTTY 0.75+), or bypass it with `ssh -o IdentityAgent=none -i ~/.ssh/id_rsa user@host`. (`IdentitiesOnly=yes` isn't enough: ssh still signs through the agent if the agent holds that key.) A key in an unexpected format may also fail to load; see [Load key: invalid format](/ssh/ssh-load-key-invalid-format/).

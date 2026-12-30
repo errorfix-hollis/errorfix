@@ -45,9 +45,22 @@ DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DI
                          "OPTIONS": {"timeout": 20}}}
 ```
 
-## Fix 4: the file is on a network share
+## Fix 4: it fails immediately, despite the timeout
 
-SQLite's locking doesn't work reliably on NFS, SMB or some Docker volume drivers (e.g. on macOS/Windows hosts). Keep the database on a local disk.
+If a transaction starts with a `SELECT` and writes later, and another connection wrote in between, SQLite returns `database is locked` at once in WAL mode. No timeout helps. Take the write lock at the start instead:
+
+```python
+conn = sqlite3.connect("app.db", timeout=30, isolation_level=None)
+conn.execute("BEGIN IMMEDIATE")
+# SELECT, then INSERT/UPDATE
+conn.execute("COMMIT")
+```
+
+In Django 5.1+, add `"transaction_mode": "IMMEDIATE"` to `OPTIONS`.
+
+## Fix 5: the file is on a network share
+
+SQLite's locking is unreliable on network filesystems such as NFS, and WAL mode doesn't work there at all. Keep the database on a local disk.
 
 ## When to move on from SQLite
 

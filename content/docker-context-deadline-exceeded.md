@@ -5,15 +5,15 @@ error_full: |
   Error response from daemon: Get "https://registry-1.docker.io/v2/": context deadline exceeded
 cat: docker
 description: "The Docker daemon could not reach the registry before its timeout. The cause is almost always DNS, a proxy the daemon doesn't know about, an MTU/VPN problem, or a blocked registry."
-tldr: "Test from the host: `curl -v https://registry-1.docker.io/v2/` (401 = reachable). Fix DNS in `/etc/docker/daemon.json` with `{\"dns\": [\"1.1.1.1\", \"8.8.8.8\"]}`, or give the daemon your proxy via a systemd drop-in (`Environment=HTTPS_PROXY=...`), then `sudo systemctl restart docker`."
+tldr: "Test from the host: `curl -v https://registry-1.docker.io/v2/` (401 = reachable). If the name doesn't resolve, fix the host's DNS (the `dns` key in `daemon.json` only affects containers, not pulls). Behind a proxy, give the daemon your proxy via a systemd drop-in (`Environment=HTTPS_PROXY=...`), then `sudo systemctl restart docker`."
 keywords: docker pull context deadline exceeded registry-1.docker.io v2 client.timeout exceeded while awaiting headers request canceled while waiting for connection docker login timeout proxy dns
 related: [docker-toomanyrequests-pull-rate-limit, docker-error-getting-credentials, linux-temporary-failure-in-name-resolution]
 ---
 ## What it means
 
-`context deadline exceeded` is Go's generic "timed out" error. Here the **daemon** (dockerd), not your CLI, tried to connect to the registry and got no answer in time. It happens on `docker pull`, `docker login`, `docker build` (pulling the base image) and `docker push`.
+`context deadline exceeded` is Go's generic "timed out" error. Here the **daemon** (dockerd), not your CLI, tried to connect to the registry and got no answer in time. Newer Docker releases may report the same problem on a pull as `failed to resolve reference ... dial tcp ...: i/o timeout`. It happens on `docker pull`, `docker login`, `docker build` (pulling the base image) and `docker push`.
 
-Important: the daemon runs as a system service. Proxy variables and DNS settings in your shell do **not** apply to it.
+Important: the daemon runs as a system service. Proxy variables set in your shell do **not** apply to it.
 
 First check basic reachability from the host:
 
@@ -30,19 +30,18 @@ nslookup registry-1.docker.io
 resolvectl status          # systemd-resolved hosts
 ```
 
-Set explicit DNS servers for the daemon in `/etc/docker/daemon.json`:
+The daemon pulls images with the **host's** resolver, so fix DNS on the host (see [Temporary failure in name resolution](/linux/linux-temporary-failure-in-name-resolution/)). On a system with systemd-resolved, set servers in `/etc/systemd/resolved.conf`:
 
-```json
-{
-  "dns": ["1.1.1.1", "8.8.8.8"]
-}
+```ini
+[Resolve]
+DNS=1.1.1.1 8.8.8.8
 ```
 
 ```bash
-sudo systemctl restart docker
+sudo systemctl restart systemd-resolved
 ```
 
-The `dns` key affects containers; if the host itself can't resolve, fix `/etc/resolv.conf` first (see [Temporary failure in name resolution](/linux/linux-temporary-failure-in-name-resolution/)). Validate the JSON before restarting — a syntax error stops dockerd from starting ([JSON formatter](/tools/json-formatter/)).
+The often-suggested `"dns": [...]` key in `/etc/docker/daemon.json` sets DNS for containers only. It doesn't change how the daemon looks up the registry.
 
 ## Cause 2: you are behind a proxy
 
@@ -65,15 +64,17 @@ Docker Engine 23+ also accepts `"proxies": {"http-proxy": "...", "https-proxy": 
 
 ## Cause 3: VPN or MTU problems
 
-TLS handshakes that stall (connection opens, then hangs) often mean packets larger than the tunnel MTU are dropped. Test with the VPN off. If that fixes it, lower the MTU on the VPN interface or for Docker:
+TLS handshakes that stall (connection opens, then hangs) often mean packets larger than the tunnel MTU are dropped. Test with the VPN off. If that fixes it, lower the MTU on the VPN interface (replace `tun0` with yours; the change lasts until the interface restarts):
 
-```json
-{ "mtu": 1400 }
+```bash
+sudo ip link set dev tun0 mtu 1400
 ```
+
+The `mtu` key in `daemon.json` applies to container networks, not to the daemon's own pulls.
 
 ## Cause 4: registry mirror misconfigured or down
 
-A dead `registry-mirrors` entry in `daemon.json` causes timeouts before Docker falls back:
+A dead `registry-mirrors` entry in `daemon.json` makes Docker wait for a timeout (about 30 seconds per request) before it falls back to Docker Hub:
 
 ```bash
 docker info | grep -A3 "Registry Mirrors"
@@ -87,7 +88,7 @@ If the host prefers IPv6 but can't route it, connections hang. Check with `curl 
 
 ## Cause 6: Docker Desktop / WSL 2 networking
 
-On Windows, restart WSL (`wsl --shutdown`) and Docker Desktop. Corporate VPN clients commonly break WSL 2 DNS; setting `dns` in Docker Desktop's Docker Engine JSON settings usually fixes it.
+On Windows, restart WSL (`wsl --shutdown`) and Docker Desktop. Corporate VPN clients can break WSL 2 networking, so test once with the VPN off.
 
 ## Retry
 

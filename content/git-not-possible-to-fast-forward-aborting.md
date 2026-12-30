@@ -13,7 +13,7 @@ error_full: |
   fatal: Not possible to fast-forward, aborting.
 cat: git
 description: Your local branch and the remote branch both have commits the other doesn't, and Git is configured to only allow fast-forward pulls (pull.ff=only or --ff-only), so it refuses to merge or rebase automatically.
-tldr: "Choose how to combine the histories: `git pull --rebase` (linear history) or `git pull --no-ff` (merge commit). To set a default: `git config --global pull.rebase true`. If your local commits are junk, `git reset --hard origin/<branch>` (destroys them)."
+tldr: "Choose how to combine the histories: `git pull --rebase` (linear history) or `git pull --no-ff` (merge commit). To set a default, remove the fast-forward-only setting first: `git config --global --unset pull.ff`, then `git config --global pull.rebase true`. If your local commits are junk, `git reset --hard origin/<branch>` (destroys them)."
 keywords: git fatal not possible to fast-forward aborting diverging branches pull.ff only git pull rebase merge no-ff ff-only
 related: [git-failed-to-push-some-refs, git-refusing-to-merge-unrelated-histories, git-merge-conflict]
 ---
@@ -38,9 +38,10 @@ git add <files> && git rebase --continue
 git push
 ```
 
-Make it the default:
+Make it the default. `pull.ff=only` wins over `pull.rebase`, so remove it too, or a plain `git pull` keeps failing with the same error:
 
 ```bash
+git config --global --unset pull.ff
 git config --global pull.rebase true
 ```
 
@@ -52,7 +53,7 @@ git pull --no-ff
 git fetch && git merge origin/main
 ```
 
-Set as default with `git config --global pull.rebase false`.
+Set as default with `git config --global pull.rebase false` (again, only works once `pull.ff=only` is gone).
 
 ## Fix 3: check what is forcing fast-forward only
 
@@ -64,7 +65,7 @@ git config --show-origin --get-all merge.ff
 If you see `only` and didn't intend it, remove it:
 
 ```bash
-git config --global --unset pull.ff
+git config --global --unset pull.ff   # use --local instead if it's set in .git/config
 ```
 
 `--ff-only` is a sensible default for avoiding surprise merge commits; just know you'll need to choose rebase or merge whenever branches diverge.

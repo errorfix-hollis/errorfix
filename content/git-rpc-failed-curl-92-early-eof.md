@@ -8,7 +8,7 @@ error_full: |
   fatal: fetch-pack: invalid index-pack output
 cat: git
 description: The HTTPS connection to the Git server dropped in the middle of a clone, fetch or push — usually a large repo over a flaky network, an HTTP/2 issue, or a proxy/timeout cutting the transfer.
-tldr: "Retry with HTTP/1.1: `git config --global http.version HTTP/1.1`. For huge repos clone shallow first: `git clone --depth 1 <url>` then `git fetch --unshallow`. For pushes of big files, `git config http.postBuffer 524288000` can help; or switch the remote to SSH."
+tldr: "Retry with HTTP/1.1: `git config --global http.version HTTP/1.1`. For huge repos clone shallow first: `git clone --depth 1 <url>` then `git fetch --unshallow`. If a big push fails, push in smaller steps or switch the remote to SSH; `http.postBuffer` only helps with proxies that can't handle chunked uploads."
 keywords: git error rpc failed curl 92 http/2 stream not closed cleanly early eof fetch-pack unexpected disconnect invalid index-pack output curl 18 curl 56 postbuffer clone large repo
 related: [git-failed-to-push-some-refs, git-gh001-large-files-detected, git-could-not-read-from-remote-repository]
 ---
@@ -59,6 +59,8 @@ git config http.postBuffer 524288000    # 500 MB
 git push
 ```
 
+Git's documentation says this is not a general fix for push problems and raises memory use, so remove it again (`git config --unset http.postBuffer`) if it doesn't help.
+
 This doesn't help clones/fetches, and it's not a fix for files that exceed the host's size limit (GitHub rejects files over 100 MB — use Git LFS). Splitting a giant push into several smaller pushes also works:
 
 ```bash
@@ -79,11 +81,12 @@ git fetch
 
 ## Fix 5: slow or unstable network
 
-Tell curl not to abort slow transfers:
+Git only aborts slow transfers if `http.lowSpeedLimit` and `http.lowSpeedTime` are set. By default they aren't, so setting them to extreme values changes nothing. Check whether something set them, and remove them:
 
 ```bash
-git config --global http.lowSpeedLimit 0
-git config --global http.lowSpeedTime 999999
+git config --show-origin --get-regexp 'http\.lowspeed'
+git config --global --unset http.lowSpeedLimit
+git config --global --unset http.lowSpeedTime
 ```
 
 Also try another network, disable the VPN, or check whether a corporate proxy needs `http.proxy` configured.

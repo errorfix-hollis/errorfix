@@ -51,6 +51,8 @@ For Spring Data repositories and JPA entities in other packages you also need:
 @EntityScan(basePackages = "com.example.model")
 ```
 
+In Spring Boot 4, `@EntityScan` moved: import it from `org.springframework.boot.persistence.autoconfigure` instead of `org.springframework.boot.autoconfigure.domain`.
+
 ## Cause 2: missing annotation
 
 A plain class is not a bean. Add a stereotype annotation:
@@ -82,6 +84,8 @@ public class AppConfig {
 }
 ```
 
+On Spring Boot 4, `RestTemplateBuilder` comes from a separate module: add `spring-boot-starter-restclient`.
+
 ## Cause 4: the starter / auto-configuration isn't active
 
 Spring Data repositories need `spring-boot-starter-data-jpa` (or `-data-mongodb`, etc.) on the classpath. If the dependency is missing, or the auto-configuration is excluded (`exclude = DataSourceAutoConfiguration.class`), no repository beans are created. Check the conditions report:
@@ -105,7 +109,7 @@ A bean annotated `@Profile("prod")` or `@ConditionalOnProperty(...)` doesn't exi
 ```java
 @WebMvcTest(UserController.class)
 class UserControllerTest {
-    @MockitoBean   // Spring Boot 3.4+; older versions: @MockBean
+    @MockitoBean   // Spring Boot 3.4+; before that: @MockBean (removed in 4.0)
     UserService userService;
 }
 ```

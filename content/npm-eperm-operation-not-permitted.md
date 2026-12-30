@@ -8,13 +8,13 @@ error_full: |
   npm ERR! Error: EPERM: operation not permitted, rename 'C:\Users\me\app\node_modules\esbuild' -> 'C:\Users\me\app\node_modules\.esbuild.DELETE'
 cat: npm
 description: The operating system refused a file operation (rename, unlink, mkdir) npm needed. On Windows it's almost always a file locked by a running process, antivirus or an editor; elsewhere it's ownership or a read-only/synced folder.
-tldr: "Stop everything using the project (dev server, `node`, VS Code terminals, Docker), then `npm cache verify`, delete `node_modules` (`npx rimraf node_modules`) and run `npm install` again. On Windows exclude the project from antivirus/OneDrive; on Linux/macOS fix ownership with `sudo chown -R $(whoami) ~/.npm .`."
+tldr: "Stop everything using the project (dev server, `node`, VS Code terminals, Docker), then delete `node_modules` (`npx rimraf node_modules`) and run `npm install` again. On Windows exclude the project from antivirus/OneDrive; on Linux/macOS fix ownership with `sudo chown -R $(whoami) ~/.npm .`."
 keywords: npm err code eperm operation not permitted rename unlink errno -4048 windows file locked antivirus onedrive node_modules npm cache clean verify rimraf vscode
 related: [npm-eacces-permission-denied, npm-enoent-package-json, npm-elifecycle]
 ---
 ## What it means
 
-`EPERM` is the OS saying "you are not allowed to do this operation on this file". The `syscall` line tells you which operation (`rename`, `unlink`, `rmdir`, `open`, `mkdir`) and `path` tells you where. Unlike `EACCES` (classic Unix permission bits), on Windows `EPERM` (`errno -4048`) usually means the file is **open or locked** by another process.
+`EPERM` is the OS saying "you are not allowed to do this operation on this file". The `syscall` line tells you which operation (`rename`, `unlink`, `rmdir`, `open`, `mkdir`) and `path` tells you where. Unlike `EACCES` (classic Unix permission bits), on Windows `EPERM` (`errno -4048`) usually means another process has the file, or something inside the folder, **open or locked**. (Newer npm prints `npm error` instead of `npm ERR!`; the rest is the same.)
 
 ## Fix 1: close whatever is locking the files (Windows)
 
@@ -25,6 +25,8 @@ npm replaces packages by renaming folders. If any process has a file open inside
    ```powershell
    taskkill /F /IM node.exe
    ```
+
+   This kills **every** Node process on the machine, including ones from other projects and editor extensions.
 
 2. Close editors/terminals that have the project open (VS Code's TypeScript server and ESLint keep files open).
 3. Retry `npm install`.
@@ -44,15 +46,13 @@ Real-time scanners open every new file npm writes, briefly locking it. Add the p
 
 Don't keep projects inside OneDrive, Dropbox or Google Drive synced folders (OneDrive includes `Desktop` and `Documents` by default). Move the project to e.g. `C:\dev\app`.
 
-## Fix 3: the npm cache is corrupted or locked
+## Fix 3: the path in the error is inside the npm cache
 
 ```bash
 npm cache verify
-# if that reports problems or the error mentions npm-cache:
-npm cache clean --force
 ```
 
-Then reinstall. If the path in the error is inside the cache and you're on Windows, make sure no other `npm` command is running at the same time.
+Then reinstall. npm checks and repairs its cache by itself, so `npm cache clean --force` is rarely needed; it's safe, but everything has to be downloaded again. If the path in the error is inside the cache and you're on Windows, make sure no other `npm` command is running at the same time.
 
 ## Fix 4: ownership problems (Linux/macOS)
 
@@ -72,7 +72,7 @@ export PATH="$HOME/.npm-global/bin:$PATH"
 
 ## Fix 5: global installs on Windows
 
-`EPERM` when running `npm install -g` into `C:\Program Files\nodejs` means you need an elevated terminal, or better, a per-user prefix:
+`EPERM` when running `npm install -g` into `C:\Program Files\nodejs` means the global prefix points at a folder only administrators can write to. npm's default on Windows is the per-user `%AppData%\npm`; set it back:
 
 ```powershell
 npm config set prefix "$env:APPDATA\npm"

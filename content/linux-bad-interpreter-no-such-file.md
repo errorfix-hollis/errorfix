@@ -10,6 +10,8 @@ related: [docker-exec-format-error, linux-permission-denied-running-script]
 
 The `^M` is a carriage return (`\r`). Windows ends lines with `\r\n`, Linux with `\n`. Your first line is read as `#!/bin/bash\r`, and there's no program called `bash\r`.
 
+The wording depends on what starts the script. Bash 5.2 and later say `./script.sh: cannot execute: required file not found` for the same problem, and with a `#!/usr/bin/env bash` shebang you get `/usr/bin/env: 'bash\r': No such file or directory`.
+
 ## Fix
 
 ```bash
@@ -40,7 +42,7 @@ On Windows, `core.autocrlf=true` converts files to CRLF on checkout. Pin shell s
 *.sh text eol=lf
 ```
 
-Then renormalise once: `git add --renormalize . && git commit -m "Normalize line endings"`.
+Then renormalise once: `git add --renormalize . && git commit -m "Normalize line endings"`. Copies already in your working folder keep their CRLF until they're checked out again: `rm script.sh && git checkout -- script.sh`.
 
 ## Other "bad interpreter" causes
 

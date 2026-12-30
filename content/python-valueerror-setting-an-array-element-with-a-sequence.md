@@ -13,7 +13,7 @@ related: [python-valueerror-could-not-convert-string-to-float, python-indexerror
 ---
 ## What it means
 
-A NumPy array with a numeric dtype holds exactly one number per element, and all rows must have the same length. If NumPy finds a nested list where it expects a scalar, it raises this error. NumPy 1.24+ adds `The requested array has an inhomogeneous shape after N dimensions`, which tells you the depth at which lengths stopped matching.
+A NumPy array with a numeric dtype holds exactly one number per element, and all rows must have the same length. If NumPy finds a nested list where it expects a scalar, it raises this error. For ragged input the message continues with `The requested array has an inhomogeneous shape after N dimensions`, which tells you the depth at which lengths stopped matching.
 
 ## Cause 1: ragged nested lists
 

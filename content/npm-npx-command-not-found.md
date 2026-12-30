@@ -6,7 +6,7 @@ error_full: |
   'npx' is not recognized as an internal or external command, operable program or batch file.
 cat: npm
 description: The shell can't find the npx executable. Node.js isn't installed, was installed without npm (some distro packages), or its bin directory isn't on your PATH (common with nvm in new shells, CI and IDE terminals).
-tldr: "Check `node -v` and `npm -v`. If npm works, run `npm install -g npm` (npx ships with npm 7+) or use `npm exec -- <pkg>`. If Node is missing, install it with nvm (`nvm install --lts`) or the NodeSource/official installer, not the old distro package. With nvm, open a new shell or run `source ~/.nvm/nvm.sh`."
+tldr: "Check `node -v` and `npm -v`. If npm works, use `npm exec -- <pkg>` (npm 7+) or reinstall Node (npx has shipped with npm since 5.2). If Node is missing, install it with nvm (`nvm install --lts`) or the NodeSource/official installer, not the old distro package. With nvm, open a new shell or run `source ~/.nvm/nvm.sh`."
 keywords: npx command not found not recognized as an internal or external command node npm nvm path install nodejs ubuntu apt create-react-app
 related: [linux-command-not-found, npm-eacces-permission-denied, node-cannot-find-module]
 ---
@@ -28,7 +28,7 @@ echo $PATH
 Install a current LTS. With nvm (Linux/macOS, no sudo needed):
 
 ```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
 source ~/.nvm/nvm.sh
 nvm install --lts
 npx --version
@@ -64,13 +64,9 @@ Make sure `~/.bashrc` or `~/.zshrc` contains the lines the nvm installer added. 
 
 ## Cause 4: npm is very old, or npx was removed
 
-Old npm versions (< 5.2) have no npx. Update npm itself:
+Old npm versions (< 5.2) have no npx. Install a current Node LTS (Cause 1), which brings a matching npm. Upgrading only npm won't work there: `npm@latest` needs a recent Node (npm 12 requires Node 22.22 or newer).
 
-```bash
-npm install -g npm@latest
-```
-
-If npm works but npx doesn't, you can always use the equivalent:
+If npm (7+) works but npx doesn't, use the equivalent:
 
 ```bash
 npm exec -- create-vite@latest my-app

@@ -28,6 +28,8 @@ git add --renormalize .
 git commit -m "Normalize line endings"
 ```
 
+`--renormalize` fixes what's stored in the repository. Files already in your working folder keep their old line endings until Git writes them again (a fresh clone, or delete a file and run `git checkout -- <file>`).
+
 `.gitattributes` is committed, so every clone gets the same behaviour, unlike `core.autocrlf` which is a per-machine setting.
 
 ## Just silence it

@@ -6,7 +6,7 @@ error_full: |
   error: failed to push some refs to 'github.com:me/app.git'
   hint: Updates were rejected because the tag already exists in the remote.
 cat: git
-description: "You pushed a tag whose name already exists on the remote but points to a different commit. Git refuses to move tags on push unless forced, because others may already have fetched the old tag."
+description: "You pushed a tag whose name already exists on the remote but points to something else. Git refuses to move tags on push unless forced, because others may already have fetched the old tag."
 tldr: "If the remote tag is correct, release under a new name (`git tag v1.2.1 && git push origin v1.2.1`). To move it deliberately: `git tag -f v1.2.0 <commit>` then `git push origin v1.2.0 --force` (or delete with `git push origin :refs/tags/v1.2.0` and push again). If your local tag is stale, `git fetch --tags --force`."
 keywords: git push tag rejected already exists updates were rejected because the tag already exists in the remote force push tag move tag delete remote tag fetch tags would clobber existing tag
 related: [git-failed-to-push-some-refs, git-cannot-lock-ref, git-src-refspec-main-does-not-match-any]
@@ -51,7 +51,7 @@ git push origin --delete v1.2.0           # same as: git push origin :refs/tags/
 git push origin v1.2.0
 ```
 
-On GitHub, a tag attached to a published Release may be protected by a tag ruleset; deleting it then fails with `GH013` — change the rule or create a new tag. Deleting the tag also turns the GitHub Release into a draft.
+On GitHub, a tag attached to a published Release may be protected by a tag ruleset; deleting it then fails with `GH013` — change the rule or create a new tag. If the repository uses immutable releases, the tag of a published release can't be moved or deleted at all while the release exists.
 
 Everyone else who fetched the old tag must update:
 
@@ -74,7 +74,7 @@ To drop a single local tag: `git tag -d v1.2.0 && git fetch origin tag v1.2.0`.
 
 `--tags` pushes every local tag, including old or experimental ones, so one mismatched tag breaks the whole push. Push the specific tag (`git push origin v1.2.0`) or use `git push --follow-tags`, which only pushes annotated tags reachable from the commits being pushed.
 
-In CI, a job that re-runs on the same commit and tries to create the same tag will hit this every time. Make the step idempotent:
+In CI, a job that re-runs on the same commit and creates the same *annotated* tag again hits this every time, because each annotated tag is a new object, even for the same commit. (A lightweight tag on the same commit just reports `Everything up-to-date`.) Make the step idempotent:
 
 ```bash
 git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null || {

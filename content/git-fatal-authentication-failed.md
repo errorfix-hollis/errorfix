@@ -14,7 +14,7 @@ related: [git-password-authentication-removed, git-the-requested-url-returned-er
 ---
 ## What it means
 
-The server answered your HTTPS request with "401 Unauthorized" after Git sent a username and password. Git then gives up with `Authentication failed`. The repository exists and you reached the server, but the credentials are wrong for it.
+The server answered your HTTPS request with "401 Unauthorized" after Git sent a username and password. Git then gives up with `Authentication failed`. You reached the server, but it didn't accept the credentials.
 
 Almost every Git host no longer accepts your account password for Git:
 
@@ -22,13 +22,13 @@ Almost every Git host no longer accepts your account password for Git:
 |---|---|
 | GitHub | Personal access token, or `gh auth login` (see [password authentication was removed](/git/git-password-authentication-removed/)) |
 | GitLab | Personal/project access token with `read_repository` / `write_repository` scope |
-| Bitbucket Cloud | An API token (app passwords are being phased out), username = your Bitbucket username |
+| Bitbucket Cloud | An API token (app passwords stopped working in June 2026), username = your Bitbucket username |
 | Azure DevOps | PAT with **Code (Read & write)** scope, or Git Credential Manager |
 | Self-hosted (Gitea, Gerrit, ...) | Usually a token from your user settings |
 
 ## Fix 1: clear the stored (stale) credential
 
-The most common case: it used to work, then you changed your password, or the token expired or was revoked. Git keeps sending the old one from the credential helper, so it never asks again.
+The most common case: it used to work, then you changed your password, or the token expired or was revoked. After a rejected login Git tells the credential helper to forget the entry, so first just run the command again: it should prompt you. If it fails again without asking, something still supplies the old credential, so clear it by hand.
 
 See which helper is in use:
 
@@ -44,7 +44,7 @@ printf "protocol=https\nhost=gitlab.com\n\n" | git credential reject
 
 Or by OS:
 
-- **Windows:** Control Panel → **Credential Manager** → **Windows Credentials** → remove `git:https://gitlab.com`. With Git Credential Manager you can also run `git credential-manager erase` and feed it the same lines.
+- **Windows:** Control Panel → **Credential Manager** → **Windows Credentials** → remove `git:https://gitlab.com`. The `git credential reject` command above does the same from the command line.
 - **macOS:** Keychain Access → search for the host → delete the "internet password" entry. Or run `git credential-osxkeychain erase` and feed it the lines above.
 - **Linux `store` helper:** edit `~/.git-credentials` and delete the line for the host.
 
@@ -54,7 +54,7 @@ Then run `git fetch`. Git will prompt, and you enter your username and the **tok
 
 A token that authenticates but lacks scope gives `403` on some hosts, and `Authentication failed` on others:
 
-- GitLab: **Preferences → Access tokens**, scopes `read_repository` + `write_repository`.
+- GitLab: **Edit profile → Access → Personal access tokens**, scopes `read_repository` + `write_repository`.
 - Azure DevOps: **User settings → Personal access tokens**, scope **Code: Read & write**, correct organization.
 - GitHub fine-grained tokens: give the repository access and **Contents: Read and write**.
 

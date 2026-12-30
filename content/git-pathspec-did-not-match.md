@@ -12,6 +12,8 @@ Git interpreted what you typed as a **pathspec** (a file or branch name) and fou
 
 ## Case 1: checking out a branch
 
+(`git switch` reports the same problem as `fatal: invalid reference: feature-x`.)
+
 ```bash
 git checkout feature-x
 # error: pathspec 'feature-x' did not match any file(s) known to git

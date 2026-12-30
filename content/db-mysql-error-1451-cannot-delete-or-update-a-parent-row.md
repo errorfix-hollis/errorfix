@@ -36,7 +36,7 @@ WHERE REFERENCED_TABLE_SCHEMA = 'shop'
   AND REFERENCED_TABLE_NAME = 'customers';
 ```
 
-`SHOW ENGINE INNODB STATUS\G` also has a `LATEST FOREIGN KEY ERROR` section with the exact row.
+`SHOW ENGINE INNODB STATUS\G` also has a `LATEST FOREIGN KEY ERROR` section with the exact row (it needs the `PROCESS` privilege).
 
 ## Fix 1: delete the children first (in a transaction)
 
@@ -73,7 +73,7 @@ ALTER TABLE orders
   ON UPDATE CASCADE;
 ```
 
-`CASCADE` deletes children automatically (and their children, if those constraints cascade too) — powerful, and dangerous on important data. `SET NULL` keeps the children with a NULL key. Consider soft-deleting the parent instead (`UPDATE customers SET deleted_at = NOW()`).
+`CASCADE` deletes children automatically (and their children, if those constraints cascade too; if they don't, the delete still fails with 1451 on the next table down) — powerful, and dangerous on important data. `SET NULL` keeps the children with a NULL key. Consider soft-deleting the parent instead (`UPDATE customers SET deleted_at = NOW()`).
 
 In ORMs this is configured on the relation, e.g. Django `on_delete=models.CASCADE`, Laravel `->cascadeOnDelete()`, JPA `cascade = CascadeType.REMOVE` / `orphanRemoval` (JPA cascades in the application, not the DB).
 
@@ -83,7 +83,7 @@ In ORMs this is configured on the relation, e.g. Django `on_delete=models.CASCAD
 
 ## Fix 5: TRUNCATE or DROP TABLE
 
-`TRUNCATE TABLE customers` fails with a related error (1701) whenever *any* foreign key references the table, even if no rows match. `DROP TABLE` on a referenced table fails too (error 3730 on MySQL 8, 1217 on older versions). When intentionally resetting data (tests, seed scripts), disable checks for the session:
+`TRUNCATE TABLE customers` fails with a related error (1701) whenever *any* foreign key references the table, even if no rows match. `DROP TABLE` on a referenced table fails too (error 3730 on MySQL 8, 1217 on older versions). When intentionally resetting data (tests, seed scripts), disable checks for the session. This empties the tables for good: `TRUNCATE` commits implicitly and can't be rolled back.
 
 ```sql
 SET FOREIGN_KEY_CHECKS = 0;
