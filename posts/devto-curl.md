@@ -20,7 +20,7 @@ If the body is JSON, curl still sends the form content type unless you add `-H '
 curl -G https://api.example.com/search --data-urlencode 'q=hello world'
 ```
 
-That's a GET to `/search?q=hello%20world`. In code, it belongs in `params=` (requests) or `URLSearchParams` (fetch), not in the body.
+That's a GET to `/search?q=hello+world` (older curl versions send `%20`; both mean a space). In code, it belongs in `params=` (requests) or `URLSearchParams` (fetch), not in the body.
 
 ## `-u user:pass` is Basic auth, not a header you copy
 
@@ -38,11 +38,11 @@ Use `files=` in requests or `FormData` in JS, and **don't set Content-Type yours
 
 - curl does **not** follow redirects without `-L`, but most HTTP libraries do by default.
 - `-k` disables TLS verification. Don't carry it into production code; fix the CA instead.
-- `--compressed` only asks for gzip. Libraries usually decompress automatically.
+- `--compressed` asks for a compressed response (gzip, brotli and others) and decompresses it. Most libraries do this automatically.
 
 ## Browser `fetch` can't send some headers
 
-"Copy as cURL" from DevTools includes `Cookie`, `User-Agent`, `Origin` and similar. Browsers silently drop those in `fetch`. They work in Node and Python, which is often why "it works in curl but not in my frontend". CORS is the other reason.
+"Copy as cURL" from DevTools includes `Cookie`, `Origin`, `User-Agent` and similar. Browsers silently drop `Cookie` and `Origin` in `fetch`, and Chrome also drops `User-Agent`. They work in Node and Python, which is often why "it works in curl but not in my frontend". CORS is the other reason.
 
 ## Quoting: `$'...'` and line continuations
 

@@ -72,7 +72,7 @@ git checkout -f -t origin/main     # replaces conflicting local files!
 If the folder already has its own commits, merge instead:
 
 ```bash
-git pull origin main --allow-unrelated-histories
+git pull --no-rebase origin main --allow-unrelated-histories
 ```
 
 See [refusing to merge unrelated histories](/git/git-refusing-to-merge-unrelated-histories/).

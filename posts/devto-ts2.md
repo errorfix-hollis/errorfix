@@ -40,7 +40,7 @@ You indexed an object with a plain `string`. Either type the key (`key as keyof 
 
 ### `TS1192: Module has no default export` / `TS1259: ...can only be default-imported using the 'esModuleInterop' flag`
 
-You wrote `import x from "pkg"` for a CommonJS package. Turn on `"esModuleInterop": true` (and usually `"allowSyntheticDefaultImports"`), or use `import * as x from "pkg"`.
+TS1259 means you wrote `import x from "pkg"` for a CommonJS package. Turn on `"esModuleInterop": true` (always on in TypeScript 7). TS1192 means the module has no default export. For your own modules the flag doesn't help: use a named import (`import { x } from "./x"`) or add an `export default`. For a CommonJS package whose types only have named exports, the same flag does fix it.
 
 ### `TS7016: Could not find a declaration file for module 'x'`
 
@@ -55,9 +55,9 @@ declare module "x";
 
 The name doesn't exist **in the installed version**. The usual causes are a renamed export after an upgrade, a type that moved to a subpath, or a stale `node_modules`. Check the package's `.d.ts`.
 
-### `TS2580: Cannot find name 'require'` / `'process'`
+### `TS2580` / `TS2591: Cannot find name 'require'` / `'process'`
 
-Node's types aren't loaded. Run `npm i -D @types/node`, and if you set `"types"` in tsconfig, include `"node"` there.
+Node's types aren't loaded. Run `npm i -D @types/node`. If you set `"types"` in tsconfig, include `"node"` there. From TypeScript 6 on you always need `"types": ["node"]`, because the default is now an empty list.
 
 ### `TS1484: 'X' is a type and must be imported using a type-only import`
 
@@ -79,7 +79,7 @@ Excess property check: a typo or an extra field in an object literal. Often it's
 
 ### `TS2589: Type instantiation is excessively deep and possibly infinite`
 
-This usually comes from deeply recursive generics, often from libraries like Zod, Prisma or tRPC combined with complex inference. Add an explicit type annotation at the boundary to stop the inference chain, or upgrade the library.
+This usually comes from deeply recursive generics, often from libraries like Zod or tRPC combined with complex inference. Add an explicit type annotation at the boundary to stop the inference chain, or upgrade the library.
 
 ---
 

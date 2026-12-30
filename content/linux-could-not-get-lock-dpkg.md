@@ -41,14 +41,9 @@ sudo dpkg --configure -a
 sudo apt -f install
 ```
 
-## Don't delete the lock files first
+## Don't delete the lock files
 
-Removing `/var/lib/dpkg/lock*` while another process is really writing can corrupt the package database. Only if **no** apt/dpkg process exists (`ps` shows nothing) and the error remains after a reboot, remove the stale locks and repair:
-
-```bash
-sudo rm /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/cache/apt/archives/lock
-sudo dpkg --configure -a
-```
+The lock belongs to the running process, not to the file, and it is released when that process ends, even if it crashed. So deleting `/var/lib/dpkg/lock*` is never needed, and doing it while another process is writing can corrupt the package database. If the error remains but you see no apt process, `sudo fuser -v /var/lib/dpkg/lock-frontend` shows what holds the lock.
 
 ## In scripts and cloud-init
 

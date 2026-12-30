@@ -19,7 +19,7 @@ The node can't fetch the image. The Events show the real reason. It's usually on
 
 ## 3. Container creation: `CreateContainerConfigError`
 
-The image was pulled, but the container spec references something missing, almost always a **ConfigMap or Secret** (or a key inside one) that doesn't exist in that namespace:
+The image was pulled, but the container spec references something missing, almost always a **ConfigMap or Secret** (or a key inside one) that doesn't exist in that namespace. (The other common cause is `runAsNonRoot: true` with an image that runs as root; the Events say which one it is.)
 
 ```bash
 kubectl get configmap,secret -n <ns>
@@ -46,7 +46,7 @@ kubectl describe pod <pod> | grep -A5 "Last State"
 
 ## Outside the pod: kubectl itself fails
 
-- `The connection to the server localhost:8080 was refused`: kubectl has no kubeconfig. Set `KUBECONFIG` or copy `/etc/kubernetes/admin.conf`.
+- `The connection to the server localhost:8080 was refused`: kubectl has no kubeconfig. Set `KUBECONFIG`, or on a kubeadm control-plane node copy `/etc/kubernetes/admin.conf` to `~/.kube/config`.
 - `You must be logged in to the server (Unauthorized)`: expired credentials. Re-run your cloud's get-credentials command.
 - `error converting YAML to JSON` / `mapping values are not allowed`: indentation or an unquoted `: ` in your manifest.
 

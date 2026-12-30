@@ -43,7 +43,7 @@ You built an array from ragged lists (rows of different lengths), or assigned a 
 
 ### `ValueError: The truth value of a Series is ambiguous. Use a.empty, a.bool(), a.item(), a.any() or a.all()`
 
-You used `and`, `or`, `not` or `if` on a whole column. Use element-wise operators **with parentheses**:
+(pandas 3 no longer lists `a.bool()` in this message, because the method is gone.) You used `and`, `or`, `not` or `if` on a whole column. Use element-wise operators **with parentheses**:
 
 ```python
 df[(df.age > 30) & (df.city == "Paris")]
@@ -68,20 +68,20 @@ The CSV has thousands separators, units, or stray text. Clean it with `pd.to_num
 
 ### `ValueError: Input contains NaN, infinity or a value too large for dtype('float64')`
 
-scikit-learn won't accept missing values in most estimators. Impute (`SimpleImputer`) or drop. Check with `df.isna().sum()` and `np.isinf(df.select_dtypes("number")).sum()`.
+Newer versions name the input: `Input X contains NaN.` scikit-learn won't accept missing values in most estimators. Impute (`SimpleImputer`) or drop. Check with `df.isna().sum()` and `np.isinf(df.select_dtypes("number")).sum()`.
 
-## Version errors (NumPy 2, pandas 2)
+## Version errors (NumPy, pandas)
 
 These are the ones that break *old* code that used to work:
 
-- `AttributeError: module 'numpy' has no attribute 'float'` (also `np.int`, `np.object`): those were just aliases for Python builtins. Use `float`, `int`, `object`, or `np.float64`.
+- `AttributeError: module 'numpy' has no attribute 'float'` (also `np.int`, `np.object`): removed in NumPy 1.24; those were just aliases for Python builtins. Use `float`, `int`, `object`, or `np.float64`.
 - `AttributeError: 'DataFrame' object has no attribute 'append'`: removed in pandas 2.0. Use `pd.concat([df, new_rows])`, and collect rows in a list first rather than appending in a loop.
-- `AttributeError: 'Series' object has no attribute 'iteritems'`: renamed `.items()`.
+- `AttributeError: 'Series' object has no attribute 'iteritems'`: also removed in pandas 2.0. Use `.items()`.
 - `A module that was compiled using NumPy 1.x cannot be run in NumPy 2.x`: a compiled dependency predates NumPy 2. Upgrade that package, or pin `numpy<2` until it's updated.
 
 ### `SettingWithCopyWarning`
 
-You modified a slice that might be a copy. Use `.loc` in one step (`df.loc[df.a > 0, "b"] = 1`), or call `.copy()` when you make a subset you intend to change.
+(pandas 2 and older.) You modified a slice that might be a copy. Use `.loc` in one step (`df.loc[df.a > 0, "b"] = 1`), or call `.copy()` when you make a subset you intend to change. pandas 3 removed this warning: a subset now always behaves like a copy, and chained assignment such as `df["b"][0] = 1` never changes `df` (you get a `ChainedAssignmentError` warning). The `.loc` form works in both.
 
 ---
 

@@ -93,7 +93,7 @@ Also check **Settings → Actions → General → Workflow permissions** for the
 ## Other hosts
 
 - **GitLab:** 403 often means the token lacks `write_repository`, or the branch is protected.
-- **Azure DevOps / Bitbucket:** PAT needs Code (Read & write) / repository write. App passwords on Bitbucket are being replaced by API tokens.
+- **Azure DevOps / Bitbucket:** PAT needs Code (Read & write) / repository write. Bitbucket Cloud app passwords stopped working in June 2026; use an API token.
 
 ## Switch to SSH to avoid credential confusion
 

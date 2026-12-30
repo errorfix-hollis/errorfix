@@ -5,7 +5,7 @@ error_full: |
   fatal: unable to access 'https://github.com/user/repo.git/': OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443
 cat: git
 description: "The TLS handshake with the Git server was cut off at the network level before it completed. Something between you and the server (a proxy setting, VPN, firewall, antivirus or flaky network) dropped the connection; it is rarely a problem with the repository."
-tldr: "Check for a stale proxy: `git config --global --get http.proxy` and `env | grep -i proxy`; remove it with `git config --global --unset http.proxy` (and `https.proxy`). Test with `curl -v https://github.com`. Turn VPN/antivirus web filtering off to test, or switch the remote to SSH: `git remote set-url origin git@github.com:user/repo.git`."
+tldr: "Check for a stale proxy: `git config --global --get http.proxy` and `env | grep -i proxy`; remove it with `git config --global --unset http.proxy`. Test with `curl -v https://github.com`. Turn VPN/antivirus web filtering off to test, or switch the remote to SSH: `git remote set-url origin git@github.com:user/repo.git`."
 keywords: git fatal unable to access libressl ssl_connect ssl_error_syscall in connection to github.com 443 openssl macos proxy vpn firewall http.proxy https_proxy curl ssh
 related: [git-failed-to-connect-to-github-com-port-443, git-openssl-ssl-read-connection-was-reset-errno-10054, git-could-not-resolve-proxy]
 ---
@@ -28,7 +28,6 @@ An old corporate or local proxy setting is the most common culprit, especially a
 
 ```bash
 git config --global --get http.proxy
-git config --global --get https.proxy
 env | grep -i proxy
 ```
 
@@ -36,7 +35,6 @@ Remove what you no longer need:
 
 ```bash
 git config --global --unset http.proxy
-git config --global --unset https.proxy
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY
 ```
 

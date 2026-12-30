@@ -2,7 +2,7 @@
 error: "fatal: refusing to merge unrelated histories"
 cat: git
 description: Git won't merge two branches that share no common commit. Fix it with --allow-unrelated-histories, or rebase your work onto the remote.
-tldr: "Run `git pull origin main --allow-unrelated-histories`, resolve any conflicts, then commit."
+tldr: "Run `git pull --no-rebase origin main --allow-unrelated-histories`, resolve any conflicts, then commit."
 keywords: git pull merge unrelated histories new repo readme github
 ---
 ## What it means
@@ -18,14 +18,14 @@ Git found that the two branches you are combining have **no commit in common**. 
 ## Fix 1: allow the merge (most common)
 
 ```bash
-git pull origin main --allow-unrelated-histories
+git pull --no-rebase origin main --allow-unrelated-histories
 # resolve conflicts if any (often README.md), then:
 git add .
 git commit -m "Merge remote history"
 git push origin main
 ```
 
-Replace `main` with your branch name (`master` on older repos).
+Replace `main` with your branch name (`master` on older repos). `--no-rebase` tells Git to merge; without it (or a `pull.rebase` setting), current versions stop with [Need to specify how to reconcile divergent branches](/git/git-need-to-specify-how-to-reconcile-divergent-branches/).
 
 ## Fix 2: rebase your commits on top of the remote
 

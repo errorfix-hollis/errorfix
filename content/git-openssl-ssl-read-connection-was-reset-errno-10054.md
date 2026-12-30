@@ -21,7 +21,6 @@ A proxy configured in Git (or in environment variables) that is no longer valid,
 
 ```bash
 git config --global --get http.proxy
-git config --global --get https.proxy
 echo %HTTP_PROXY% %HTTPS_PROXY%      # cmd.exe
 ```
 
@@ -29,7 +28,6 @@ Remove stale settings:
 
 ```bash
 git config --global --unset http.proxy
-git config --global --unset https.proxy
 ```
 
 If your network requires a proxy, set the correct one:

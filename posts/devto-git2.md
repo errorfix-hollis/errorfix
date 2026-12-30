@@ -2,7 +2,7 @@ A few weeks ago I wrote about [the Git errors beginners hit first](https://dev.t
 
 ## `fatal: Need to specify how to reconcile divergent branches`
 
-Your branch and the remote both have new commits, and Git (2.27+) wants you to choose how `git pull` combines them:
+Your branch and the remote both have new commits, and Git wants you to choose how `git pull` combines them (a warning since 2.27, a fatal error since 2.33.1):
 
 ```bash
 git config --global pull.rebase false   # merge (the old default)
@@ -30,7 +30,7 @@ Or set it permanently with `git config --global rebase.autoStash true`.
 Something (CI, a Go module download, an IDE) ran Git without a terminal, and Git needed a password. Provide credentials without a prompt:
 
 ```bash
-git config --global url."https://${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
+git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
 ```
 
 Or switch that remote to SSH with a deploy key.
@@ -50,15 +50,15 @@ git clone --depth 1 <url>
 
 If you're **pushing** something big, the real problem is usually a large binary that belongs in Git LFS.
 
-## `error: GPG failed to sign the data`
+## `error: gpg failed to sign the data`
 
-Commit signing is on, but gpg can't ask for your passphrase. Usually the agent has no terminal:
+Commit signing is on, but gpg couldn't sign. The lines below the error say why. If gpg can't ask for your passphrase, the agent usually has no terminal:
 
 ```bash
 export GPG_TTY=$(tty)       # add to ~/.bashrc / ~/.zshrc
 ```
 
-Also check that `git config user.signingkey` matches a key in `gpg --list-secret-keys`.
+If it says `No secret key`, check that `git config user.signingkey` matches a key in `gpg --list-secret-keys`.
 
 ## `fatal: refusing to fetch into branch 'refs/heads/main' checked out at ...`
 

@@ -62,7 +62,7 @@ See [docker-compose: command not found](/docker/docker-compose-command-not-found
 ## Related warnings and errors
 
 - `name` at the top level is now allowed and sets the project name (instead of the folder name or `-p`).
-- `services.web Additional property foo is not allowed`: a typo or misplaced key, not a version problem. Check the indentation.
+- `services.web Additional property foo is not allowed` (newer versions: `additional properties 'foo' not allowed`): a typo or misplaced key, not a version problem. Check the indentation.
 - `obsolete` warnings for other keys follow the same rule: remove them and run `docker compose config` to confirm.
 - The preferred file name is now `compose.yaml`. `docker-compose.yml` still works, and Compose looks for both.
 

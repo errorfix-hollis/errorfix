@@ -40,7 +40,7 @@ GitHub, GitLab.com and Bitbucket Cloud no longer accept account passwords for Gi
 
 - GitHub: Settings → Developer settings → Personal access tokens. A classic token needs the `repo` scope; a fine-grained token needs **Contents: Read and write** on that repository.
 - GitLab: User settings → Access tokens, scopes `read_repository` / `write_repository`.
-- Bitbucket: an app password or API token with repository permissions.
+- Bitbucket Cloud: an API token with repository permissions (app passwords stopped working in June 2026).
 - Azure DevOps: a PAT with Code (Read & write).
 
 Easiest on GitHub: let the CLI set things up:

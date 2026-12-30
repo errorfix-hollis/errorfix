@@ -74,7 +74,7 @@ In structs, initialize map fields in a constructor.
 
 ### `panic: runtime error: invalid memory address or nil pointer dereference`
 
-You used a nil pointer, interface or map value. Very often it's `resp.Body` after ignoring an `err`. Check errors **before** using the other return value.
+You used a nil pointer or called a method on a nil interface. (Reading from a nil map is fine.) Very often it's `resp.Body` after ignoring an `err`. Check errors **before** using the other return value.
 
 ### `index out of range [5] with length 5` / `slice bounds out of range`
 

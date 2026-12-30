@@ -4,7 +4,7 @@ YAML looks like the friendliest config format ever, right up until it silently t
 
 YAML only allows **spaces** for indentation. A single tab gives errors like:
 
-```
+```plaintext
 found character that cannot start any token
 ```
 
@@ -12,7 +12,7 @@ Configure your editor to insert spaces in `.yml`/`.yaml` files, and make whitesp
 
 ## 2. The Norway problem: `no` is a boolean
 
-In YAML 1.1 (still used by PyYAML, Ruby's Psych, and many tools), these are all booleans: `yes`, `no`, `on`, `off`, `y`, `n`, `true`, `false`.
+In YAML 1.1 (still used by PyYAML, Ruby's Psych, and many tools), these are all booleans: `yes`, `no`, `on`, `off`, `true`, `false`. (The spec also lists `y` and `n`, but PyYAML and Psych keep those as strings.)
 
 ```yaml
 countries:
@@ -20,7 +20,7 @@ countries:
   - NO        # → false
 ```
 
-Quote anything that's meant to be a string: `- "NO"`. The same applies to `on:` in GitHub Actions, which works only because the tool handles it specially.
+Quote anything that's meant to be a string: `- "NO"`. The same applies to `on:` in GitHub Actions workflows: GitHub reads it correctly, but a script that loads the file with PyYAML gets the key `True`.
 
 ## 3. Unquoted numbers that aren't numbers
 
@@ -32,16 +32,16 @@ ports:
   - 22:22         # → 1342 in YAML 1.1 (base-60 "sexagesimal" number!)
 ```
 
-The last one is why Docker's docs tell you to always quote port mappings: `- "22:22"`. Rule of thumb: **if it's an ID, version, port, zip code or file mode, quote it.**
+The last one is why you should always quote port mappings: `- "22:22"`. Current Docker Compose reads the unquoted form correctly, but PyYAML doesn't. Rule of thumb: **if it's an ID, version, port, zip code or file mode, quote it.**
 
 ## 4. A colon followed by a space starts a mapping
 
 ```yaml
-command: echo "Result: done"     # fine, it's inside quotes
+command: echo "Result: done"     # same error: the value doesn't start with a quote
 message: Error: file missing      # mapping values are not allowed here
 ```
 
-Quote the whole value: `message: "Error: file missing"`. Kubernetes reports this as `error converting YAML to JSON: yaml: line 12: mapping values are not allowed in this context`.
+Quote the whole value: `message: "Error: file missing"` and `command: 'echo "Result: done"'`. Kubernetes reports this as `error converting YAML to JSON: yaml: line 12: mapping values are not allowed in this context`.
 
 ## 5. Indentation must be consistent, and lists count
 
@@ -49,7 +49,7 @@ Quote the whole value: `message: "Error: file missing"`. Kubernetes reports this
 services:
   web:
     image: nginx
-     ports:          # one space too many → "did not find expected key"
+     ports:          # one space too many → "mapping values are not allowed"
       - "80:80"
 ```
 
@@ -67,29 +67,31 @@ env:
 ## 6. `|` vs `>` for multi-line strings
 
 ```yaml
-script: |
+script: |          # newlines kept: two commands
   echo one
-  echo two       # newlines kept: two commands
-summary: >
+  echo two
+summary: >         # newlines folded into spaces
   This long text
-  becomes one line.   # newlines folded into spaces
+  becomes one line.
 ```
+
+A `#` inside the block is part of the text, not a comment.
 
 Add `-` (`|-`, `>-`) to drop the trailing newline. That matters when the value is a password or a token.
 
-## 7. Duplicate keys are silently accepted by many parsers
+## 7. Duplicate keys are silently accepted by some parsers
 
 ```yaml
 environment:
   DEBUG: "false"
-  DEBUG: "true"    # the last one wins, usually with no warning
+  DEBUG: "true"    # PyYAML: the last one wins, with no warning
 ```
 
-Linters catch this; most runtimes don't.
+Others, such as Docker Compose and js-yaml, reject the file.
 
 ## 8. Anchors and merge keys are powerful but tool-dependent
 
-`&default` / `*default` / `<<: *default` work in Docker Compose and GitLab CI, but GitHub Actions only recently started accepting anchors, and some tools reject merge keys entirely. Check before you DRY everything up.
+`&default` / `*default` / `<<: *default` work in Docker Compose and GitLab CI, but GitHub Actions only started accepting anchors in September 2025, and its docs don't mention merge keys. Check before you DRY everything up.
 
 ---
 

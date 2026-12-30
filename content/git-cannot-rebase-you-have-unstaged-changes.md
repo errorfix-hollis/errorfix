@@ -70,8 +70,7 @@ You can squash or reword the WIP commit later with `git rebase -i`.
 If the modifications are accidental (formatting, generated files), throw them away:
 
 ```bash
-git restore .                # discard unstaged changes to tracked files
-git restore --staged .       # unstage first, if needed
+git restore --staged --worktree .   # discard staged and unstaged changes to tracked files
 ```
 
 On Git older than 2.23, use `git checkout -- .` and `git reset`. This is irreversible for uncommitted work.

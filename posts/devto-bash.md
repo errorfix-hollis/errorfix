@@ -4,7 +4,7 @@ Shell scripts fail with short, unhelpful messages, and many of them look like yo
 
 ### `/bin/bash^M: bad interpreter: No such file or directory`
 
-The script has Windows line endings (CRLF). The `^M` is the carriage return stuck to the end of the shebang line, so the system looks for a program literally called `bash\r`.
+The script has Windows line endings (CRLF). The `^M` is the carriage return stuck to the end of the shebang line, so the system looks for a program literally called `/bin/bash\r`. Bash 5.2 words it `cannot execute: required file not found`.
 
 ```bash
 sed -i 's/\r$//' script.sh        # or: dos2unix script.sh
@@ -17,7 +17,7 @@ To stop it coming back, add `*.sh text eol=lf` to `.gitattributes`. You can conf
 
 ### `Permission denied` when running `./script.sh`
 
-The file isn't executable. Run `chmod +x script.sh`, or run it through the interpreter: `bash script.sh`. If it's on a `noexec` mount (some `/tmp` setups, USB drives, Docker volumes), `chmod` won't help, so call the interpreter directly.
+The file isn't executable. Run `chmod +x script.sh`, or run it through the interpreter: `bash script.sh`. If it's on a `noexec` mount (a hardened `/tmp`, for example), `chmod` won't help, so call the interpreter directly.
 
 ### `/usr/bin/env: 'python': No such file or directory`
 
@@ -31,7 +31,7 @@ That's not a script but a binary built for a different CPU or OS: an arm64 binar
 
 ### `syntax error near unexpected token '('` / `Syntax error: "(" unexpected`
 
-The script uses **bash** syntax (arrays, `function f()`, `[[ ]]`, `<(...)`) but is running under **sh**, which is `dash` on Debian/Ubuntu. This happens with `sh script.sh`, or with a `#!/bin/sh` shebang.
+The script uses **bash** syntax (arrays, `function f()`, `<(...)`) but is running under **sh**, which is `dash` on Debian/Ubuntu. This happens with `sh script.sh`, or with a `#!/bin/sh` shebang. (`[[ ]]` fails there too, but with `[[: not found`.)
 
 ```bash
 bash script.sh          # or change the shebang to #!/usr/bin/env bash
@@ -47,7 +47,7 @@ if [ "$name" = "x" ]; then     # spaces + quotes
 
 ### `unexpected end of file`
 
-There's an unclosed `if`, `do`, quote or heredoc somewhere. A heredoc's closing word must be alone on its line, with no trailing spaces. (Use `<<-` if you need to indent it with tabs.)
+There's an unclosed `if`, `do` or `{` somewhere. An unclosed quote says ``unexpected EOF while looking for matching `"'`` instead. An unclosed heredoc swallows the rest of the script, including your `fi` or `done`; look for the warning `here-document ... delimited by end-of-file`. A heredoc's closing word must be alone on its line, with no trailing spaces. (Use `<<-` if you need to indent it with tabs.)
 
 ## "It runs, but in the wrong environment"
 
@@ -57,11 +57,11 @@ The command is in your interactive `PATH` but not in the script's. This happens 
 
 ### `source: not found`
 
-`source` is a bash keyword. In `sh`/`dash`, the equivalent is `.`, as in `. ./env.sh`. Or run the script with bash.
+`source` is a bash builtin. In `sh`/`dash`, the equivalent is `.`, as in `. ./env.sh`. Or run the script with bash.
 
 ### `sudo: unable to resolve host x`
 
-The machine's hostname isn't in `/etc/hosts`. Add `127.0.1.1  $(hostname)`. It's harmless, but it slows every `sudo` call.
+The machine's hostname isn't in `/etc/hosts`. Add it with `echo "127.0.1.1 $(hostname)" | sudo tee -a /etc/hosts`. It's only a warning: `sudo` still runs your command.
 
 ### `no crontab for user`
 

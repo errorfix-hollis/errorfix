@@ -16,7 +16,7 @@ int n = (int) Math.round(x);
 
 ### `error: release version 21 not supported`
 
-Your build targets a newer Java than the JDK running it. Check `java -version` **and** `mvn -v` / `./gradlew -version`: build tools often use a different JDK than your shell, via `JAVA_HOME` or an IDE setting. Either install that JDK or lower `maven.compiler.release` / the Gradle toolchain.
+Your build targets a newer Java than the JDK running it. Check `java -version` **and** `mvn -v` / `./gradlew --version`: build tools often use a different JDK than your shell, via `JAVA_HOME` or an IDE setting. Either install that JDK or lower `maven.compiler.release` / the Gradle toolchain.
 
 ### `JAVA_HOME is not set` / `Unable to locate a Java Runtime`
 
@@ -42,7 +42,7 @@ Compiled with a newer Java than the one running it. The class file versions map 
 
 ### `NullPointerException`
 
-Modern JVMs tell you **what** was null: `Cannot invoke "String.length()" because "name" is null`. Read that part first. Then fix it where the null *comes from* (a missing map key, an uninitialized field, an un-injected bean), not where it explodes.
+Modern JVMs tell you **what** was null: `Cannot invoke "String.length()" because "name" is null`. (Classes compiled without `-g` show `"<local1>"` instead of the variable name.) Read that part first. Then fix it where the null *comes from* (a missing map key, an uninitialized field, an un-injected bean), not where it explodes.
 
 ### `ArrayIndexOutOfBoundsException` / `StringIndexOutOfBoundsException`
 

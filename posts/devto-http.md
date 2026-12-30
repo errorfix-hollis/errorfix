@@ -1,6 +1,6 @@
 An HTTP error code tells you **which hop** in the chain gave up: your request, the auth layer, the proxy, or the app behind it. Most debugging time is lost looking at the wrong hop. Here's the quick map I use.
 
-```
+```plaintext
 client  →  [CDN / load balancer / reverse proxy]  →  app  →  database / upstream API
 ```
 
@@ -25,7 +25,7 @@ The route exists, but not for that method, for example a POST to a GET-only endp
 
 ### 419 / CSRF errors
 
-These are framework-specific (Laravel uses 419; others return 403). The session or CSRF token is missing or expired. Send the token header, and make sure cookies are sent (`credentials: "include"`).
+These are framework-specific (Laravel uses 419, Django 403, Rails 422). The session or CSRF token is missing or expired. Send the token header, and make sure cookies are sent (`credentials: "include"`).
 
 ### 429 Too Many Requests
 
@@ -62,7 +62,7 @@ If you get **no** status code, the request never reached HTTP:
 - `ERR_CONNECTION_REFUSED` / `curl: (7)`: nothing is listening on that port.
 - `ERR_NAME_NOT_RESOLVED` / `curl: (6)`: DNS failed.
 - `curl: (60)` / `ERR_CERT_*`: TLS failed before any HTTP was sent.
-- A CORS error in the browser: the server **did** respond, but without the right `Access-Control-Allow-*` headers. Check the Network tab, because the real status is there.
+- A CORS error in the browser: usually the server **did** respond, but without the right `Access-Control-Allow-*` headers. Check the Network tab for the real status.
 
 ---
 

@@ -16,7 +16,7 @@ In VS Code, check the interpreter in the status bar. If you use a virtualenv, ac
 New on Ubuntu 23.04+, Debian 12 and Homebrew Python. The OS won't let pip modify the system Python.
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate   # Debian/Ubuntu: sudo apt install python3-venv first
 pip install whatever
 ```
 
@@ -24,7 +24,7 @@ For command-line tools use `pipx install <tool>`. Avoid `--break-system-packages
 
 ## 3. `IndentationError: unexpected indent` / `TabError`
 
-You mixed tabs and spaces, or indented a line that shouldn't be. Configure your editor to insert 4 spaces per tab and run "Convert indentation to spaces". `python -m tabnanny file.py` points to the offending line.
+You mixed tabs and spaces, or indented a line that shouldn't be. Configure your editor to insert 4 spaces per tab and run "Convert indentation to spaces". For a `TabError`, `python -m tabnanny file.py` points to the offending line (it doesn't detect a plain `unexpected indent`).
 
 ## 4. `TypeError: 'NoneType' object is not subscriptable`
 
@@ -46,7 +46,7 @@ for k, v in my_dict:          # iterates keys only
 for k, v in my_dict.items():  # correct
 ```
 
-Also common: `a, b = line.split(",")` when the line has three fields. Use `line.split(",", 1)` or `a, *rest = ...`.
+(Python 3.14 also tells you the count for lists and tuples: `expected 2, got 3`.) Also common: `a, b = line.split(",")` when the line has three fields. Use `line.split(",", 1)` or `a, *rest = ...`.
 
 ## 7. `FileNotFoundError: [Errno 2] No such file or directory`
 

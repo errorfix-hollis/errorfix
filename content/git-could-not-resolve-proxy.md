@@ -4,8 +4,8 @@ error_full: |
   fatal: unable to access 'https://github.com/user/repo.git/': Could not resolve proxy: proxy.example.com
 cat: git
 description: "Git (via curl) is configured to use an HTTP proxy whose hostname can't be resolved. A proxy setting is left over in git config or an environment variable, typically from an office network or VPN you're no longer on."
-tldr: "Find the setting with `git config --show-origin --get-regexp 'https?.*proxy'` and `env | grep -i proxy`. Remove it: `git config --global --unset http.proxy` and `git config --global --unset https.proxy`, and `unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY`. If you do need the proxy, fix its hostname or use its IP."
-keywords: git could not resolve proxy unable to access http.proxy https.proxy unset proxy http_proxy environment variable corporate proxy vpn git config git clone push pull
+tldr: "Find the setting with `git config --show-origin --get-regexp 'https?.*proxy'` and `env | grep -i proxy`. Remove it: `git config --global --unset http.proxy`, and `unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY`. If you do need the proxy, fix its hostname or use its IP."
+keywords: git could not resolve proxy unable to access http.proxy unset proxy http_proxy environment variable corporate proxy vpn git config git clone push pull
 related: [git-could-not-resolve-host, git-the-requested-url-returned-error-403, git-rpc-failed-curl-92-early-eof]
 ---
 ## What it means
@@ -34,7 +34,6 @@ On Windows PowerShell: `Get-ChildItem Env: | Where-Object Name -match proxy`.
 
 ```bash
 git config --global --unset http.proxy
-git config --global --unset https.proxy
 # if set at system or repo level:
 sudo git config --system --unset http.proxy
 git config --unset http.proxy          # inside the repo

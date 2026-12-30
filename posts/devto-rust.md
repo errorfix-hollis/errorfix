@@ -14,9 +14,9 @@ println!("{s}");   // E0382
 
 Fixes, in order of preference: pass a reference (`takes(&s)` with `fn takes(s: &str)`), clone if you really need two copies (`s.clone()`), or restructure so the value is used last.
 
-### `E0507: cannot move out of borrowed content`
+### `E0507: cannot move out of ... which is behind a shared reference`
 
-You tried to take ownership of something behind a reference, such as `let x = self.name;` inside `&self`. Borrow it (`&self.name`), clone it, or use `std::mem::take` / `Option::take()` when you really mean to move it out.
+You tried to take ownership of something behind a reference, such as `let x = self.name;` inside `&self`. Borrow it (`&self.name`), clone it, or use `std::mem::take` / `Option::take()` (these need `&mut self`) when you really mean to move it out.
 
 ## Borrowing: "one writer or many readers"
 
@@ -47,9 +47,9 @@ A function returns a reference and Rust can't tell which input it borrows from. 
 ## Types: "the compiler needs more information"
 
 - `E0308: mismatched types`: often `String` vs `&str` (use `&s` or `.to_string()`), or a stray semicolon that turns the last expression into `()`.
-- `E0282: type annotations needed`: `collect()` and `parse()` need a target type, e.g. `let v: Vec<_> = ...` or `"5".parse::<i32>()`.
+- `E0282` / `E0283` / `E0284: type annotations needed`: `collect()` and `parse()` need a target type, e.g. `let v: Vec<_> = ...` or `"5".parse::<i32>()`.
 - `E0277: the trait bound is not satisfied`: the type is missing a trait, for example `{}` needs `Display` (use `{:?}` with `#[derive(Debug)]`), and `?` needs a compatible error type.
-- `E0599: no method named x found`: usually the trait providing the method isn't imported (`use std::io::Write;`), or you're calling it on a reference or `Option` instead of the inner value.
+- `E0599: no method named x found`: usually the trait providing the method isn't imported (`use std::io::Write;`), or you're calling it on an `Option` or `Result` instead of the inner value.
 
 ## Panics at run time
 

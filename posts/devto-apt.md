@@ -9,7 +9,7 @@ sudo apt update
 apt search foo            # check the real name
 ```
 
-Common name mix-ups: `python` vs `python3`, `pip` vs `python3-pip`, `node` vs `nodejs`. On Ubuntu, many packages live in the *universe* component: `sudo add-apt-repository universe`.
+A common name mix-up: `node` vs `nodejs`. (`python` gives the next error instead; the package is `python3`.) On Ubuntu, many packages live in the *universe* component: `sudo add-apt-repository universe`.
 
 ## `Package 'foo' has no installation candidate`
 
@@ -23,7 +23,7 @@ Another apt is running. On a fresh boot that's usually `unattended-upgrades`. **
 ps aux | grep -E 'apt|dpkg' | grep -v grep
 ```
 
-Only if nothing is running (a crashed process) should you remove the locks and then run `sudo dpkg --configure -a`.
+The lock is released when that process ends, even if it crashed, so you never need to delete the files. If an install was interrupted, run `sudo dpkg --configure -a` afterwards.
 
 ## `NO_PUBKEY 1234ABCD...` / `The following signatures couldn't be verified`
 
@@ -31,13 +31,13 @@ The repository is signed with a key your system doesn't have. `apt-key` is depre
 
 ```bash
 curl -fsSL https://vendor.example/key.gpg | sudo gpg --dearmor -o /etc/apt/keyrings/vendor.gpg
-# in the .list / .sources entry:
+# in the .list entry (in a .sources file, use a "Signed-By:" line):
 #   deb [signed-by=/etc/apt/keyrings/vendor.gpg] https://vendor.example/apt stable main
 ```
 
 ## `EXPKEYSIG` / `The following signatures were invalid`
 
-The key exists but **expired**. Re-download the vendor's current key into the same keyring file. Repositories that rotate keys (Google Cloud, PostgreSQL, some PPAs) cause this every few years.
+The key exists but **expired**. Re-download the vendor's current key into the same keyring file (add `--yes` to the `gpg` command above so it overwrites the old one).
 
 ## `Hash Sum mismatch` / `File has unexpected size`
 
@@ -54,7 +54,7 @@ Your **clock** is behind. It's common in VMs and WSL after a suspend:
 
 ```bash
 timedatectl              # is NTP synchronized?
-sudo hwclock -s          # WSL quick fix
+sudo timedatectl set-ntp true   # turn time sync on
 ```
 
 ## `Sub-process /usr/bin/dpkg returned an error code (1)`
@@ -70,7 +70,7 @@ If one package's maintainer script keeps failing (often a service that can't sta
 
 ## `sudo: unable to resolve host`
 
-Not apt's fault, but it shows up next to every `sudo apt`. The hostname is missing from `/etc/hosts`. Add `127.0.1.1 $(hostname)`.
+Not apt's fault, but it shows up next to every `sudo apt`. The hostname is missing from `/etc/hosts`. Add it with `echo "127.0.1.1 $(hostname)" | sudo tee -a /etc/hosts`.
 
 ---
 

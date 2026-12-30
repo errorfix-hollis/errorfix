@@ -44,4 +44,4 @@ Only if you are sure the remote commits should be thrown away (for example, afte
 git push --force-with-lease origin my-branch
 ```
 
-`--force-with-lease` refuses to overwrite if someone else pushed in the meantime, which makes it safer than `--force`.
+`--force-with-lease` refuses if the remote has commits you haven't fetched yet, which makes it safer than `--force`. After a `git fetch` it no longer protects you, so look at what you fetched before forcing.

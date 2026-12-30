@@ -5,7 +5,7 @@ error_full: |
   fatal: unable to access 'https://github.com/user/repo.git/': Failed to connect to github.com port 443: Connection timed out
 cat: git
 description: "Git resolved github.com but could not open a TCP connection on HTTPS port 443. Usually a proxy setting (stale or missing), a VPN/firewall block, or a network that blocks GitHub."
-tldr: "Check with `curl -v https://github.com`. If you set a proxy before and no longer need it, remove it: `git config --global --unset http.proxy` and `git config --global --unset https.proxy` (also check `HTTPS_PROXY` env vars). If you are behind a proxy, set it: `git config --global http.proxy http://proxy:8080`. Otherwise switch VPN/network, or use SSH."
+tldr: "Check with `curl -v https://github.com`. If you set a proxy before and no longer need it, remove it: `git config --global --unset http.proxy` (also check `HTTPS_PROXY` env vars). If you are behind a proxy, set it: `git config --global http.proxy http://proxy:8080`. Otherwise switch VPN/network, or use SSH."
 keywords: git fatal unable to access failed to connect to github.com port 443 after ms couldn't connect to server connection timed out http.proxy https_proxy vpn firewall clone push pull
 related: [git-could-not-resolve-host, git-could-not-resolve-proxy, git-ssl-certificate-problem-unable-to-get-local-issuer-certificate]
 ---
@@ -35,7 +35,6 @@ Remove the ones you don't need:
 
 ```bash
 git config --global --unset http.proxy
-git config --global --unset https.proxy
 unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY
 ```
 

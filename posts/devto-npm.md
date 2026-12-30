@@ -8,7 +8,7 @@ Two packages want incompatible versions of a peer dependency (often React, ESLin
 npm install --legacy-peer-deps     # behave like npm 6 (usually fine)
 ```
 
-The *real* fix is to read the `Could not resolve dependency: peer X@"^17" from Y` line and upgrade Y to a version that supports your X. Avoid `--force`. It installs anyway and leaves the conflict in place.
+The *real* fix is to read the `Could not resolve dependency: peer X@"^17" from Y` line and upgrade Y to a version that supports your X. `--legacy-peer-deps` and `--force` both install anyway and leave the conflict in place.
 
 ## `EACCES: permission denied`
 
@@ -28,7 +28,7 @@ You're in the wrong folder, or the project was never initialized. `cd` into the 
 
 ## `ELIFECYCLE` / `npm ERR! code 1`
 
-npm itself is fine. The **script** it ran (`build`, `start`, `postinstall`) exited with an error. Scroll *up* past npm's summary to the first real error from your tool (webpack, tsc, node-gyp...). That's the one to fix.
+(npm 6 and older print `ELIFECYCLE`. Newer versions show the script's own exit code, or nothing at all for `npm run`.) npm itself is fine. The **script** it ran (`build`, `start`, `postinstall`) exited with an error. Scroll *up* past npm's summary to the first real error from your tool (webpack, tsc, node-gyp...). That's the one to fix.
 
 ## `ERR_OSSL_EVP_UNSUPPORTED`
 
@@ -38,7 +38,7 @@ Old webpack 4 / react-scripts 4 projects on Node 17+. They use a hash algorithm 
 export NODE_OPTIONS=--openssl-legacy-provider   # quick unblock
 ```
 
-The lasting fix is upgrading webpack 5 / react-scripts 5 (or moving to Vite).
+The lasting fix is upgrading to a current webpack 5 / react-scripts 5 (or moving to Vite). Early webpack 5 releases such as 5.50 still fail.
 
 ## `JavaScript heap out of memory`
 
@@ -56,7 +56,7 @@ Either the dependency isn't installed (`npm install`), or you're importing a rel
 
 ## `SyntaxError: Cannot use import statement outside a module`
 
-Node treats `.js` as CommonJS unless `package.json` has `"type": "module"`. Add it, rename the file to `.mjs`, or use `require()`.
+Node treats `.js` as CommonJS unless `package.json` has `"type": "module"`. (Since Node 20.19 and 22.7 it detects `import` syntax by itself, but not if `package.json` says `"type": "commonjs"`, which `npm init` in npm 11 writes by default.) Set it to `"module"`, rename the file to `.mjs`, or use `require()`.
 
 ## `EINTEGRITY` / `sha512 ... integrity checksum failed`
 

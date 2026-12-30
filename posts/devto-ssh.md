@@ -14,16 +14,16 @@ On AWS/GCP/Azure, check the inbound rule for TCP 22 from *your* IP. Public IPs a
 
 ### `ssh: connect to host x port 22: Connection refused`
 
-The host answered, but nothing listens on port 22. sshd isn't running or uses another port:
+The host answered, but nothing listens on port 22, or a firewall actively rejects you (`fail2ban` bans look like this by default). Usually sshd isn't running or uses another port:
 
 ```bash
-sudo systemctl status ssh        # on the server (via console)
+sudo systemctl status ssh        # on the server (via console); sshd on RHEL/Fedora
 ssh -p 2222 user@host            # if it runs on a custom port
 ```
 
 ### `kex_exchange_identification: Connection closed by remote host`
 
-TCP connected, then the server hung up before the handshake. Common causes: `fail2ban` or `MaxStartups` throttling, a broken sshd config, or something other than sshd on that port (a proxy or VPN).
+TCP connected, then the server hung up before the handshake. Common causes: throttling by `MaxStartups` or (OpenSSH 9.8+) `PerSourcePenalties`, or something other than sshd on that port (a proxy or VPN).
 
 ## Trust layer: is this the right server?
 
@@ -33,23 +33,26 @@ The server's host key differs from the one you saved. If you just rebuilt the se
 
 ```bash
 ssh-keygen -R hostname
+ssh-keygen -R '[hostname]:2222'   # if you use a custom port
 ```
 
 If you *didn't* expect a change, stop and find out why before connecting.
 
 ### `Host key verification failed`
 
-There's no saved key and SSH couldn't ask you (CI, scripts, `git` over SSH). Add it explicitly:
+If you don't see the warning above, there's no saved key and SSH couldn't ask you (CI, scripts, `git` over SSH). Add it explicitly:
 
 ```bash
 ssh-keyscan github.com >> ~/.ssh/known_hosts
 ```
 
+`ssh-keyscan` trusts whatever answers, so compare the result with the fingerprints the host publishes.
+
 ### `no matching host key type found. Their offer: ssh-rsa`
 
 An old server only offers SHA-1 RSA keys, which modern OpenSSH disables. The real fix is to update the server. Temporary workaround for one host:
 
-```
+```ssh
 Host oldbox
     HostKeyAlgorithms +ssh-rsa
     PubkeyAcceptedAlgorithms +ssh-rsa
@@ -69,9 +72,9 @@ Usual causes: wrong username (`ubuntu`, `ec2-user`, `root`, `git`), the key isn'
 
 ### `Too many authentication failures`
 
-Your agent offered 6 keys, all wrong, and the server stopped counting. Pin the right key:
+Your agent offered too many wrong keys, and the server hung up. OpenSSH allows 6 attempts per connection by default (`MaxAuthTries`). Pin the right key:
 
-```
+```ssh
 Host myserver
     IdentityFile ~/.ssh/myserver_ed25519
     IdentitiesOnly yes
@@ -87,7 +90,7 @@ SSH refuses keys that other users can read:
 chmod 600 ~/.ssh/id_ed25519
 ```
 
-On Windows, fix the ACL with `icacls` so only your user has access. `chmod` from WSL on `/mnt/c` won't work.
+On Windows, fix the ACL with `icacls` so only your user has access. `chmod` from WSL on `/mnt/c` doesn't change that by default.
 
 ### `Load key "...": invalid format` / `error in libcrypto`
 

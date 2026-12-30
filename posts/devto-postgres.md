@@ -6,7 +6,8 @@ Without `-U`, `psql` logs in as your **operating-system username**. Fresh instal
 
 ```bash
 sudo -u postgres createuser --interactive     # create a role named after you
-psql -U postgres -h localhost                 # or connect as postgres explicitly
+sudo -u postgres createdb "$USER"             # psql also expects a database with that name
+sudo -u postgres psql                         # or connect as postgres
 ```
 
 On macOS with Homebrew it's the reverse: the superuser is *your* username, and `role "postgres" does not exist` is the common error.
@@ -23,7 +24,7 @@ With Docker, `POSTGRES_PASSWORD` only applies the **first** time the volume is i
 
 ## `could not connect to server: Connection refused`
 
-Nothing is listening at that host/port. Check that the server runs (`systemctl status postgresql`), and if you connect from another machine or container, check `listen_addresses = '*'` in `postgresql.conf` plus a `host` line in `pg_hba.conf`. From inside a Docker container, `localhost` is the container itself. Use the service name (`db`) instead.
+PostgreSQL 14 and newer clients word it `connection to server at "...", port 5432 failed: Connection refused`. Nothing is listening at that host/port. Check that the server runs (`systemctl status postgresql`), and if you connect from another machine or container, check `listen_addresses = '*'` in `postgresql.conf` plus a `host` line in `pg_hba.conf`. From inside a Docker container, `localhost` is the container itself. Use the service name (`db`) instead.
 
 ## `ERROR: relation "users" does not exist`
 
@@ -62,7 +63,7 @@ An *earlier* statement in the same transaction failed, and everything after it i
 
 ## `FATAL: sorry, too many clients already`
 
-You hit `max_connections` (default 100). Raising it is rarely the fix. Usually an app opens a connection per request and never returns it, or serverless functions each open their own. Use a pool (PgBouncer, or your driver's pool) and check `SELECT count(*), state FROM pg_stat_activity GROUP BY state;`.
+You hit `max_connections` (default 100). Ordinary users often see `remaining connection slots are reserved for roles with the SUPERUSER attribute` first, because the last few slots are kept for admins. Raising it is rarely the fix. Usually an app opens a connection per request and never returns it, or serverless functions each open their own. Use a pool (PgBouncer, or your driver's pool) and check `SELECT count(*), state FROM pg_stat_activity GROUP BY state;`.
 
 ## `ERROR: deadlock detected`
 

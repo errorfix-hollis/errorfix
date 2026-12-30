@@ -40,7 +40,7 @@ And check the API's real shape. It's often `data.items`, not `data`.
 
 ## `Invalid hook call. Hooks can only be called inside of the body of a function component`
 
-There are three causes. A hook is called inside a condition, loop or regular function. Or React is **duplicated** in node_modules (check with `npm ls react`, which is common with linked packages and monorepos). Or the `react` and `react-dom` versions don't match.
+There are three causes. A hook is called outside a component's body: in a regular function, an event handler or a class. (A hook inside a condition or loop gives a different message: `React has detected a change in the order of Hooks`.) Or React is **duplicated** in node_modules (check with `npm ls react`, which is common with linked packages and monorepos). Or the `react` and `react-dom` versions don't match.
 
 ## `A component is changing an uncontrolled input to be controlled`
 
@@ -48,7 +48,7 @@ There are three causes. A hook is called inside a condition, loop or regular fun
 
 ## `Hydration failed because the initial UI does not match what was rendered on the server`
 
-Server and client rendered different HTML. Typical causes: `Date.now()` or `Math.random()` in render, reading `window` or `localStorage` during render, or invalid nesting like `<div>` inside `<p>`. Move browser-only values into `useEffect`.
+React 19 words it `Hydration failed because the server rendered HTML didn't match the client`. Server and client rendered different HTML. Typical causes: `Date.now()` or `Math.random()` in render, reading `window` or `localStorage` during render, or invalid nesting like `<div>` inside `<p>`. Move browser-only values into `useEffect`.
 
 ## `Cannot update a component while rendering a different component`
 

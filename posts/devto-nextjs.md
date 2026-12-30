@@ -4,7 +4,7 @@ Most confusing Next.js errors come from one idea: in the App Router, components 
 
 ### `You're importing a component that needs useState. It only works in a Client Component...`
 
-Hooks (`useState`, `useEffect`, `useContext`...) and event handlers only work in Client Components. Add the directive at the **top** of the file:
+Newer versions word it `This React Hook only works in a Client Component`. Hooks (`useState`, `useEffect`, `useContext`...) and event handlers only work in Client Components. (For an `onClick` in a Server Component the message is `Event handlers cannot be passed to Client Component props`.) Add the directive at the **top** of the file:
 
 ```tsx
 "use client";
@@ -58,11 +58,11 @@ At build time, a page that reads search params can't be fully pre-rendered. Wrap
 
 ### `Dynamic server usage: Route /x couldn't be rendered statically because it used cookies`
 
-You called `cookies()`, `headers()` or an uncached `fetch` in a route Next tried to make static. That's fine if the route *should* be dynamic. Mark it explicitly (`export const dynamic = "force-dynamic"`) and don't wrap those calls in a `try/catch` that swallows Next's internal error.
+You called `cookies()`, `headers()` or a `fetch` with `cache: "no-store"` in a route Next tried to make static. That's fine if the route *should* be dynamic. Mark it explicitly (`export const dynamic = "force-dynamic"`, not allowed when `cacheComponents` is enabled) and don't wrap those calls in a `try/catch` that swallows Next's internal error.
 
 ### `params should be awaited before using its properties`
 
-In Next.js 15, `params` and `searchParams` are Promises:
+Since Next.js 15, `params` and `searchParams` are Promises. Next.js 15 still lets you read them synchronously and logs this error in development; Next.js 16 removed synchronous access, and says `params is a Promise and must be unwrapped`:
 
 ```tsx
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
@@ -74,7 +74,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
 - `Module not found: Can't resolve 'fs'`: server-only code got pulled into a client bundle. Keep Node APIs in server files, and import the `server-only` package to make that a build error.
 - `Invalid src prop ... hostname "x" is not configured under images`: add the host to `images.remotePatterns` in `next.config`.
-- `Error: listen EADDRINUSE: address already in use :::3000`: another dev server is still running. Stop it, or run `next dev -p 3001`.
+- `Error: listen EADDRINUSE: address already in use :::3000`: something, often another server you started earlier, still has the port. You get this from `next start` or an explicit `-p`; plain `next dev` just moves to the next free port. Stop the other process, or pick another port: `next start -p 3001`.
 
 ---
 

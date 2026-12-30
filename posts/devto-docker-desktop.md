@@ -4,11 +4,11 @@ Docker on Linux mostly just works. Docker **Desktop** on Windows and macOS adds 
 
 ### `error during connect: ... open //./pipe/docker_engine: The system cannot find the file specified`
 
-On Windows, the CLI can't find the Docker engine. Docker Desktop isn't running, is still starting, or crashed. Start it and wait for "Engine running". If it never gets there, use **Troubleshoot → Restart** or check the WSL 2 backend (below).
+On Windows, the CLI can't find the Docker engine. (Newer CLIs say `failed to connect to the docker API at ...`.) Docker Desktop isn't running, is still starting, or crashed. Start it and wait for "Engine running". If it never gets there, use **Troubleshoot → Restart** or check the WSL 2 backend (below).
 
 ### `Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?`
 
-The same problem on macOS or Linux. On Desktop, start the app. On a Linux server, `sudo systemctl start docker`. If it says **permission denied** instead, add yourself to the `docker` group and log out and back in.
+The same problem on macOS or Linux. Newer versions word it `failed to connect to the docker API at unix:///var/run/docker.sock`. On Desktop, start the app. On a Linux server, `sudo systemctl start docker`. If it says **permission denied** instead, add yourself to the `docker` group and log out and back in.
 
 ## The WSL 2 layer (Windows)
 
@@ -40,15 +40,16 @@ The bind-mount source doesn't exist, so Docker created an empty **directory** in
 
 ### `bind source path does not exist`
 
-Same root cause, but newer engines refuse instead of creating a directory. Fix the path, or create the folder.
+Same root cause, but with `--mount` (or `create_host_path: false` in Compose) Docker refuses instead of creating a directory; `-v` still creates one. Fix the path, or create the file or folder.
 
 ## The network layer
 
 ### `Ports are not available: exposing port TCP 0.0.0.0:5432 -> 0.0.0.0:0: listen tcp 0.0.0.0:5432: bind: An attempt was made to access a socket in a way forbidden by its access permissions`
 
-Something else uses the port, often a locally installed Postgres or MySQL. On Windows, the port can also fall in a range reserved by Hyper-V/WinNAT. Check what holds it:
+On Windows, this "forbidden by its access permissions" variant usually means the port falls in a range reserved by Hyper-V/WinNAT. If the message ends in `address already in use` instead, another program has the port, often a locally installed Postgres or MySQL. Check both:
 
 ```powershell
+netsh interface ipv4 show excludedportrange protocol=tcp
 netstat -ano | findstr :5432
 ```
 

@@ -13,7 +13,7 @@ For path aliases (`@/components/...`), the alias must be in `tsconfig.json` `com
 
 ## TS7016: `Could not find a declaration file for module 'x'`
 
-The package exists but ships no types and there's no `@types/x`. Try `npm i -D @types/x` first. If that doesn't exist, create `src/types/x.d.ts`:
+The package exists but ships no types, and no `@types/x` is installed. Try `npm i -D @types/x` first. If that doesn't exist, create `src/types/x.d.ts`:
 
 ```ts
 declare module "x";
@@ -63,7 +63,7 @@ You're calling a function with the wrong number of arguments. Make the parameter
 
 ## TS2304: `Cannot find name 'x'`
 
-Usually a missing import, or a missing global type package: `describe`/`it` needs `@types/jest` (or vitest globals) in `compilerOptions.types`, and `process`/`Buffer` need `@types/node`.
+Usually a missing import, or a missing global type package: `describe`/`it` needs `@types/jest` (or vitest globals) in `compilerOptions.types`, and `process`/`Buffer` need `@types/node`. For these names TypeScript prints its own codes (TS2582/TS2593 and TS2580/TS2591) with an install hint. From TypeScript 6 on, installing the package isn't enough: `types` defaults to `[]`, so list it, e.g. `"types": ["node"]`.
 
 ---
 

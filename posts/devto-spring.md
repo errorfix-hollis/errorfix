@@ -41,11 +41,11 @@ The app started, but no controller matches the URL. Check the `@RequestMapping` 
 
 ## `Request method 'POST' is not supported` (405)
 
-The URL exists, but for another HTTP method (`@GetMapping` vs `@PostMapping`). With Spring Security, a POST without a CSRF token can also end up as a confusing redirect or 403.
+The URL exists, but for another HTTP method (`@GetMapping` vs `@PostMapping`). With Spring Security, a POST without a CSRF token can also end up as a confusing login redirect, 401 or 403.
 
 ## `LazyInitializationException: could not initialize proxy - no Session`
 
-You touched a lazy JPA relation after the transaction closed, typically while serializing an entity in a controller. Fetch what you need inside the service (`JOIN FETCH` or `@EntityGraph`), or map the entity to a DTO before returning it. Turning on `open-in-view` only hides the problem.
+For collections, Hibernate 7 (Spring Boot 4) words it `Cannot lazily initialize collection of role '...' (no session)`. You touched a lazy JPA relation after the transaction closed, typically while serializing an entity in a controller. Fetch what you need inside the service (`JOIN FETCH` or `@EntityGraph`), or map the entity to a DTO before returning it. Spring Boot's `spring.jpa.open-in-view` is on by default and hides this in web requests, so it often appears only after you turn it off, or in code that runs outside a request.
 
 ## `Failed to convert value of type 'java.lang.String' to required type 'java.lang.Long'`
 
@@ -53,7 +53,7 @@ A path or query parameter couldn't be parsed. That might be `/users/abc` for a `
 
 ## `Failed to load ApplicationContext` (in tests)
 
-This is a wrapper error. Scroll to the **last** `Caused by:`, and you'll usually find one of the errors above. A test slice like `@WebMvcTest` that's missing a `@MockBean` (`@MockitoBean` in newer versions) is a common cause.
+This is a wrapper error. Scroll to the **last** `Caused by:`, and you'll usually find one of the errors above. A test slice like `@WebMvcTest` that's missing a `@MockitoBean` (`@MockBean` before Spring Boot 4 removed it) is a common cause.
 
 ---
 
