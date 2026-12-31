@@ -101,7 +101,7 @@ Reorder so the state update happens before closing, or skip it since the compone
 
 ## Fix 6: let a data library handle it
 
-TanStack Query, SWR, RTK Query and React Router loaders manage cancellation, caching and deduplication for you:
+TanStack Query, SWR, RTK Query and React Router loaders ignore outdated results for you. TanStack Query also hands your function an `AbortSignal`, so the request itself is cancelled:
 
 ```jsx
 const { data: user } = useQuery({

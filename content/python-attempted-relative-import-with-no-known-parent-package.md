@@ -68,7 +68,14 @@ Then install it in editable mode inside your virtualenv:
 pip install -e .
 ```
 
-Now `import mypkg` works from anywhere (tests, notebooks, other scripts), and both relative and absolute imports inside the package resolve correctly.
+Now `import mypkg` works from anywhere (tests, notebooks, other scripts), and absolute imports work even with `python mypkg/main.py`. A file that uses *relative* imports still has to be started with `python -m mypkg.main`.
+
+If the install fails with `Multiple top-level packages discovered in a flat-layout`, setuptools found other folders with Python files next to `mypkg`. Name yours explicitly:
+
+```toml
+[tool.setuptools]
+packages = ["mypkg"]
+```
 
 ## Fix 4: add an entry point outside the package
 
@@ -97,7 +104,7 @@ import sys, os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 ```
 
-This "works" but breaks depending on where you run from and hides the real structure problem. Prefer `python -m` or `pip install -e .`.
+This "works" but breaks as soon as you move the file and hides the real structure problem. Prefer `python -m` or `pip install -e .`.
 
 ## Related: "attempted relative import beyond top-level package"
 

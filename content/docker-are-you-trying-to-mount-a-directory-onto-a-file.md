@@ -40,7 +40,7 @@ docker run --mount type=bind,src="$PWD/nginx.conf",dst=/etc/nginx/nginx.conf,rea
 
 ## Cause 2: relative paths resolve somewhere else
 
-- `docker run -v nginx.conf:/etc/...` without `./` or `/` is treated as a **named volume** called `nginx.conf`, not a file. Always use `$PWD/...` or an absolute path.
+- `docker run -v nginx.conf:/etc/...` without `./` or `/` is treated as a **named volume** called `nginx.conf`, not a file, and fails with a similar message (`source ... is not directory`). Always use `$PWD/...` or an absolute path.
 - In Compose, relative paths are relative to the directory of the compose file, not your shell's directory.
 
 ```yaml

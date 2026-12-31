@@ -38,6 +38,7 @@ export default [
   react.configs.flat.recommended,
   react.configs.flat["jsx-runtime"],
   {
+    files: ["**/*.{js,jsx}"],   // without this, ESLint 9 skips .jsx files
     settings: { react: { version: "detect" } },
   },
 ];
@@ -80,9 +81,9 @@ Babel:
 
 esbuild: `--jsx=automatic`.
 
-## Fix 4: on React 16 or older
+## Fix 4: on an older React
 
-The new transform isn't available, so keep the rule on and import React in every JSX file:
+The new transform needs React 17, or one of the releases it was backported to (16.14.0, 15.7.0, 0.14.10). On anything older, keep the rule on and import React in every JSX file:
 
 ```jsx
 import React from "react";

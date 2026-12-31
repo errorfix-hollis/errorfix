@@ -24,7 +24,7 @@ console.log(res.status, text.slice(0, 300));
 
 ## Common causes
 
-**1. Wrong URL, and a single-page app fallback serves `index.html`.** Dev servers (Vite, CRA) and hosts like Netlify/Vercel return `index.html` for unknown paths, with status 200. Check the path, a missing `/api` prefix, or a missing dev-server proxy setting.
+**1. Wrong URL, and a single-page app fallback serves `index.html`.** Dev servers (Vite, CRA) and hosts with an SPA rewrite rule (Netlify, Vercel, nginx `try_files`) return `index.html` for unknown paths, with status 200. Check the path, a missing `/api` prefix, or a missing dev-server proxy setting.
 
 **2. The API crashed** and returned an HTML error page (500, 502 Bad Gateway).
 
@@ -44,6 +44,6 @@ const data = await res.json();
 
 ## Other "Unexpected token" variants
 
-- `Unexpected token u in JSON at position 0` — you parsed `undefined` (e.g. `JSON.parse(localStorage.getItem('missing'))`, which is actually `null`… or an undefined variable). Check the value before parsing.
+- `"undefined" is not valid JSON` (older engines: `Unexpected token u in JSON at position 0`) — you parsed `undefined`, or the text `"undefined"` that `localStorage.setItem('key', undefined)` had stored. Check the value before parsing.
 - `Unexpected end of JSON input` — the response body was empty (e.g. a 204 response). Don't call `.json()` on empty responses.
-- `Unexpected token o in JSON` — you parsed something that is already an object (`"[object Object]"`). Skip `JSON.parse`.
+- `"[object Object]" is not valid JSON` (older engines: `Unexpected token o in JSON at position 1`) — you parsed something that is already an object. Skip `JSON.parse`.

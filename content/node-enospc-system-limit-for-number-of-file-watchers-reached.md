@@ -83,20 +83,20 @@ The limit is per user, so other programs count too: extra VS Code windows, JetBr
 
 ```bash
 for p in /proc/[0-9]*; do
-  n=$(find "$p/fd" -lname 'anon_inode:inotify' 2>/dev/null | wc -l)
+  n=$(cat "$p"/fdinfo/* 2>/dev/null | grep -c '^inotify')
   [ "$n" -gt 0 ] && echo "$n $(cat $p/comm 2>/dev/null) ${p#/proc/}"
 done | sort -rn | head
 ```
 
-(That counts inotify *instances* per process; closing the top offenders frees their watches.)
+(That counts the watches of each of your own processes; closing the top offenders frees them.)
 
 ## Fix 4: use polling (last resort)
 
 In containers or on network filesystems where you can't change sysctl, switch to polling. It uses more CPU but no inotify watches:
 
 ```bash
-CHOKIDAR_USEPOLLING=true npm start      # create-react-app, chokidar-based tools
-WATCHPACK_POLLING=true npm start        # webpack 5 / Next.js
+CHOKIDAR_USEPOLLING=true npm start      # chokidar-based tools
+WATCHPACK_POLLING=true npm start        # webpack 5, including create-react-app 5
 ```
 
 Vite: `server: { watch: { usePolling: true } }`.

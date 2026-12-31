@@ -90,11 +90,13 @@ render() {
 }
 ```
 
+You get this message when the parent is a class component; with a function component as parent it's *Cannot update a component while rendering a different component*.
+
 Notify the parent in `componentDidMount`/`componentDidUpdate`, or lift the state up so the parent computes the count itself.
 
 ## Cause 4: Redux/MobX dispatch in render
 
-`dispatch(action)` or mutating an observable in `render()` updates store subscribers (other components) mid-render. Move the dispatch into a lifecycle method, `useEffect`, or the event handler that caused the change.
+`dispatch(action)` or mutating an observable in `render()` updates store subscribers (other components) mid-render. MobX class observers report it with this warning; React Redux usually reports it as *Cannot update a component while rendering a different component*. Move the dispatch into a lifecycle method, `useEffect`, or the event handler that caused the change.
 
 ## Finding the culprit
 

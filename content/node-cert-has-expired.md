@@ -47,14 +47,21 @@ openssl s_client -connect api.example.com:443 -servername api.example.com </dev/
   | openssl x509 -noout -subject -issuer -dates
 ```
 
-If `notAfter` is in the past, the server owner must renew it (e.g. `sudo certbot renew` for Let's Encrypt, then reload nginx/Apache). You can't fix this from the client side safely. Also make sure the server sends the **current** intermediate certificate, not an old expired one bundled in its chain file.
+That only shows the server's own certificate. To check the whole chain, look for `certificate has expired` and the `depth` line above it in:
+
+```bash
+openssl s_client -connect api.example.com:443 -servername api.example.com </dev/null 2>&1 \
+  | grep -E "^depth|verify error|notAfter"
+```
+
+If a `notAfter` is in the past, the server owner must renew that certificate (e.g. `sudo certbot renew` for Let's Encrypt, then reload nginx/Apache). You can't fix this from the client side safely. Also make sure the server sends the **current** intermediate certificate, not an old expired one bundled in its chain file.
 
 ## Cause 3: old CA store / old Node
 
-An expired **root** in an outdated trust store causes this even when the server is fine. The classic case: Let's Encrypt's old *DST Root CA X3* expired on 30 Sep 2021, breaking Node < 16 / old OpenSSL with servers that served the cross-signed chain.
+An expired **root** in an outdated trust store causes this even when the server is fine. The classic case: Let's Encrypt's old *DST Root CA X3* expired on 30 Sep 2021, breaking clients built on OpenSSL 1.0.x (such as Node 8) with servers that served the cross-signed chain.
 
 - Update Node to a current LTS (it bundles its own up-to-date Mozilla CA list): `nvm install --lts`.
-- Update the OS store, used by curl, git and by Node when started with `--use-openssl-ca`:
+- Update the OS store, used by curl, git and by Node when started with `--use-system-ca` (Node 22.15+ / 23.8+):
 
 ```bash
 sudo apt update && sudo apt install --reinstall ca-certificates && sudo update-ca-certificates   # Debian/Ubuntu
@@ -68,8 +75,7 @@ sudo dnf update ca-certificates                                                 
 Proxies like Zscaler, Netskope or antivirus HTTPS scanning re-sign traffic with their own CA. If you exported that CA long ago and it was rotated, Node sees an expired cert. Get the current CA from IT (or export it from your browser), then:
 
 ```bash
-export NODE_EXTRA_CA_CERTS=/path/to/corp-ca.pem
-npm config set cafile /path/to/corp-ca.pem
+export NODE_EXTRA_CA_CERTS=/path/to/corp-ca.pem     # npm uses it too
 ```
 
 Remove any stale `cafile` or `ca` lines from `~/.npmrc` that point to an old file:
@@ -90,4 +96,4 @@ npm config set strict-ssl false
 export NODE_TLS_REJECT_UNAUTHORIZED=0
 ```
 
-These disable certificate checking entirely, making man-in-the-middle attacks trivial. Use them only for a one-off diagnosis, then undo (`npm config delete strict-ssl`).
+These disable certificate checking entirely, making man-in-the-middle attacks trivial. Use them only for a one-off diagnosis, then undo (`npm config delete strict-ssl`, `unset NODE_TLS_REJECT_UNAUTHORIZED`).

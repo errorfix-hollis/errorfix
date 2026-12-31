@@ -7,7 +7,7 @@ error_full: |
   sqlite3.OperationalError: attempt to write a readonly database
 cat: database
 description: "SQLite opened the database but can't write to it. Usually the process user lacks write permission on the .db file or, just as often, on the directory that contains it (SQLite creates journal/WAL files there)."
-tldr: "Give the user that runs the app write access to both the file and its folder: `sudo chown www-data:www-data /var/app/data /var/app/data/app.db && chmod 775 /var/app/data && chmod 664 /var/app/data/app.db`. Also check you didn't open it read-only (`?mode=ro`), and that the filesystem/volume isn't mounted read-only."
+tldr: "Give the user that runs the app write access to both the file and its folder: `sudo chown www-data:www-data /var/app/data /var/app/data/app.db && sudo chmod 775 /var/app/data && sudo chmod 664 /var/app/data/app.db`. Also check you didn't open it read-only (`?mode=ro`), and that the filesystem/volume isn't mounted read-only."
 keywords: sqlite attempt to write a readonly database sqlite_readonly operationalerror permission directory journal wal www-data apache nginx docker volume django flask php pdo sqlstate hy000 8 mode=ro
 related: [db-sqlite-database-is-locked, db-sqlite-no-such-table, linux-read-only-file-system]
 ---
@@ -60,7 +60,7 @@ ls -l /var/app/data/
 sudo chown www-data:www-data /var/app/data/app.db*
 ```
 
-Don't delete a `-wal` file while the database might contain uncommitted changes in it; stop the app first and change ownership instead.
+Don't delete these files to get rid of the error. A `-wal` file can hold **committed** data that isn't in `app.db` yet, and a leftover `-journal` is needed to repair an interrupted write, so deleting them loses data or corrupts the database. Stop the app and change the ownership instead. (An unreadable `-journal` can also show up as `unable to open database file`.)
 
 ## Cause 4: Docker volume ownership
 

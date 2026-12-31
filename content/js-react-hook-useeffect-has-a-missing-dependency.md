@@ -121,7 +121,7 @@ useEffect(() => {
 }, [url]);
 ```
 
-(React's experimental `useEffectEvent` is meant for this case.)
+In React 19.2+ the built-in `useEffectEvent` hook is meant for this case, and current versions of the lint plugin don't ask for it as a dependency.
 
 ## About disabling the rule
 

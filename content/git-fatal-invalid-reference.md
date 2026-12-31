@@ -11,7 +11,9 @@ related: [git-pathspec-did-not-match, git-fatal-couldnt-find-remote-ref, git-fat
 ---
 ## What it means
 
-Commands that take a **start point** — `git checkout -b <new> <start>`, `git switch -c <new> <start>`, `git worktree add <path> <branch>`, `git branch <new> <start>` — resolve that start point to a commit. If no branch, tag or commit with that name exists in your local repository, Git stops with `fatal: invalid reference: <name>`.
+Commands that take a **branch or start point** — `git switch <branch>`, `git switch -c <new> <start>`, `git worktree add <path> <branch>` — resolve that name to a commit. If no branch, tag or commit with that name exists in your local repository, Git stops with `fatal: invalid reference: <name>`.
+
+Older commands word the same problem differently: `git checkout -b <new> <start>` says [`'<start>' is not a commit and a branch '<new>' cannot be created from it`](/git/git-is-not-a-commit-and-a-branch-cannot-be-created-from-it/), and `git branch <new> <start>` says `not a valid object name`. The causes and fixes below are the same.
 
 "Local" includes remote-tracking branches like `origin/develop`, but only after they've been fetched.
 

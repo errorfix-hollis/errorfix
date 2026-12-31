@@ -91,7 +91,7 @@ Also check that each alias prefix (`u.`, `o.`) matches an alias you actually dec
 
 ## Cause 5: triggers, views and stored procedures
 
-If the failing statement looks correct, a trigger on the table may reference a column that was dropped or renamed (`NEW.old_column`). Check with `SHOW TRIGGERS LIKE 'users';`. Views and procedures saved before a schema change fail in the same way; recreate them.
+If the failing statement looks correct, a trigger on the table may reference a column that was dropped or renamed (`NEW.old_column` gives `Unknown column 'old_column' in 'NEW'`). Check with `SHOW TRIGGERS LIKE 'users';`. Procedures saved before a schema change fail in the same way; a view gives error 1356 (`View ... references invalid table(s) or column(s)`) instead. Recreate them.
 
 ## Cause 6: ORM model out of sync
 

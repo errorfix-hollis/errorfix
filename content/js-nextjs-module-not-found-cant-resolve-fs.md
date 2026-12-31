@@ -10,7 +10,7 @@ error_full: |
   ./components/PostList.js
 cat: javascript
 description: "A file that ends up in the browser bundle imports Node's fs module (directly or through a library). Browsers have no file system, so the bundler can't resolve it."
-tldr: "Move the `fs` code to server-only code: a Server Component, a Route Handler, `getStaticProps`/`getServerSideProps`, or a file marked with `import 'server-only'`. Read the Import trace to find which client file pulls it in. Only as a last resort for a library that never really calls fs in the browser, add `config.resolve.fallback = { fs: false }` for the client build."
+tldr: "Move the `fs` code to server-only code: a Server Component, a Route Handler, `getStaticProps`/`getServerSideProps`, or a file marked with `import 'server-only'`. Read the Import trace to find which client file pulls it in. Only as a last resort for a library that never really calls fs in the browser, stub it for the client build: `turbopack.resolveAlias` (Next.js 16 default) or webpack's `config.resolve.fallback = { fs: false }`."
 keywords: nextjs module not found can't resolve fs next.js webpack client component use client getstaticprops server-only resolve fallback fs false import trace
 related: [js-module-not-found-error-cant-resolve, js-youre-importing-a-component-that-needs-usestate, js-webpack-breaking-change-webpack-5-used-to-include-polyfills]
 ---
@@ -79,9 +79,23 @@ Also don't import helpers that use `fs` from files under `components/` that are 
 
 Packages like database drivers, `dotenv`, `fs-extra` or some SDKs import `fs`. Importing them in a client file triggers the error. Use them only in server code (API routes, Server Components, Server Actions).
 
-## Fix 4 (last resort): tell webpack to stub fs
+## Fix 4 (last resort): tell the bundler to stub fs
 
-If a third-party browser-capable package merely *references* `fs` in a code path the browser never runs, you can replace it with an empty module for the client build:
+If a third-party browser-capable package merely *references* `fs` in a code path the browser never runs, you can replace it with an empty module for the client build. With Turbopack, the default since Next.js 16, use an alias to an empty file:
+
+```js
+// empty.js (project root)
+module.exports = {}
+
+// next.config.js
+module.exports = {
+  turbopack: {
+    resolveAlias: { fs: { browser: './empty.js' } },
+  },
+}
+```
+
+With webpack (Next.js 15 and older by default, or `next build --webpack`):
 
 ```js
 // next.config.js
@@ -95,4 +109,4 @@ module.exports = {
 }
 ```
 
-This only silences the build. If the code actually calls `fs` in the browser, it will fail at runtime instead. This config applies to webpack builds, not Turbopack.
+This only silences the build. If the code actually calls `fs` in the browser, it will fail at runtime instead. Next.js 16 stops with an error if it finds a `webpack` config but no `turbopack` config, so use the variant that matches your build.

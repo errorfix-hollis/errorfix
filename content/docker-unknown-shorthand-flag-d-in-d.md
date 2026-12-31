@@ -24,7 +24,7 @@ The same pattern gives `unknown shorthand flag: 'f' in -f` (`docker compose -f f
 docker compose version
 ```
 
-If that prints `docker: 'compose' is not a docker command.` or the help text, install the plugin.
+If that prints `docker: 'compose' is not a docker command.` (newer versions: `docker: unknown command: docker compose`), install the plugin.
 
 **Ubuntu/Debian with Docker's official repository:**
 
@@ -87,7 +87,7 @@ docker compose -f compose.prod.yml -p myapp up -d --build
 
 ## Cause 4: a typo in the subcommand
 
-`docker compsoe up -d`, `docker buildx` without the buildx plugin, or a pasted command with a non-breaking space or an en dash (`–d` instead of `-d`) produce the same kind of error. Retype the command by hand if it was copied from a web page or document.
+`docker compsoe up -d`, `docker buildx` commands with flags when the buildx plugin is missing, or a pasted command with a non-breaking space between `compose` and `up` produce the same kind of error. Retype the command by hand if it was copied from a web page or document.
 
 ## Check what's installed
 

@@ -59,7 +59,7 @@ Your project may target 17, but Gradle runs on whatever `JAVA_HOME` points to (o
 
 - **Shell**: `export JAVA_HOME=$(/usr/libexec/java_home -v 17)` (macOS) or `export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64` (Linux).
 - **IntelliJ**: *Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JVM*, pick 17 (or upgrade Gradle as above).
-- **Android Studio**: *Settings > Build Tools > Gradle > Gradle JDK*. Newer Android Studio bundles JDK 21, which needs AGP 8.2.1+ / Gradle 8.5+.
+- **Android Studio**: *Settings > Build Tools > Gradle > Gradle JDK*. The bundled JDK changes with Android Studio updates, so this error can appear right after one; pick a JDK that your Gradle version supports (table above).
 
 To compile for a specific version independently of the JDK running Gradle, use a toolchain:
 
@@ -73,9 +73,9 @@ java {
 
 At runtime or during tests (Spring, Jacoco, Mockito/ByteBuddy, Spotbugs, Lombok, Shadow plugin), the stack trace shows `org.objectweb.asm.ClassReader`. Upgrade that component:
 
-- Spring Framework 5.3.x supports Java 17; Java 21 needs Spring Framework 6.1 / Spring Boot 3.2+ for full support.
-- Jacoco: 0.8.11+ for Java 21; use the latest release for newer JDKs.
-- Lombok: 1.18.30+ for Java 21.
+- Spring Framework: the latest 5.3.x releases support up to Java 21, 6.2 and 7.x support Java 25.
+- Jacoco: 0.8.11+ for Java 21, 0.8.14+ for Java 25.
+- Lombok: 1.18.30+ for Java 21, 1.18.40+ for Java 25.
 - Mockito/ByteBuddy: update to the latest version for new JDKs.
 
 ## Cause 4: Maven

@@ -77,8 +77,8 @@ If you must build: Debian/Ubuntu `sudo apt install libxml2-dev libxslt1-dev pyth
 
 ## Fix 5: typo in the feature string
 
-`"lxml "`, `"html"`, `"html5"` or `"parser"` don't match any builder and raise the same error. Valid values are exactly those in the table above.
+`"lxml "` (trailing space), `"html-parser"` or `"parser"` don't match any builder and raise the same error. `"html5"` only works when html5lib is installed. Stick to the values in the table above.
 
 ## pandas.read_html variant
 
-`pandas.read_html` raises `ImportError: lxml not found, please install it` (or asks for html5lib + bs4). Same fix: `python -m pip install lxml`, or pass `flavor="bs4"` with bs4 and html5lib installed.
+`pandas.read_html` raises an `ImportError` instead: `` `Import lxml` failed `` in current versions, `lxml not found, please install it` in older ones. Same fix: `python -m pip install lxml`, or pass `flavor="bs4"` with bs4 and html5lib installed.

@@ -33,8 +33,8 @@ Then drill into the biggest folder. `ncdu` (`sudo apt install ncdu`) does the sa
 | systemd journal (`/var/log/journal`) | `sudo journalctl --vacuum-size=200M` |
 | old logs (`/var/log/*.gz`, `*.1`) | `sudo find /var/log -name "*.gz" -delete` |
 | apt cache | `sudo apt clean` and `sudo apt autoremove --purge` |
-| snap old revisions | `sudo snap set system refresh.retain=2` |
-| Docker | `docker system prune -a` (see the Docker page) |
+| snap old revisions | `snap list --all`, then `sudo snap remove NAME --revision=REV` for each line marked `disabled` |
+| Docker | `docker system prune -a` (also deletes all stopped containers and every image no container uses; see the Docker page) |
 | your caches (`~/.cache`, pip, npm) | `rm -rf ~/.cache/pip`, `npm cache clean --force` |
 
 ## df says full, du can't find it

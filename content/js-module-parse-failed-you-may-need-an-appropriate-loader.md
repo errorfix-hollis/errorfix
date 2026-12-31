@@ -12,7 +12,7 @@ related: [js-module-not-found-error-cant-resolve, js-syntaxerror-unexpected-toke
 ---
 ## What it means
 
-Out of the box, webpack only understands JavaScript (and JSON). Everything else has to go through a **loader** configured in `module.rules`. The error shows the file and the position of the first character the parser choked on, e.g. the `<` of JSX, a `:` of a TypeScript type, or `.` of a CSS selector. "currently no loaders are configured to process this file" means no rule's `test` matched that path.
+Out of the box, webpack only understands JavaScript and JSON (since 5.109 also plain CSS and, on Node.js 22.6+, TypeScript, but still not JSX or images). Everything else has to go through a **loader** or asset rule configured in `module.rules`. The error shows the file and the position of the first character the parser choked on, e.g. the `<` of JSX, a `:` of a TypeScript type, or `.` of a CSS selector. "currently no loaders are configured to process this file" means no rule's `test` matched that path.
 
 ## Cause 1: JSX without babel-loader
 
@@ -88,8 +88,12 @@ If the failing path is inside `node_modules` (or a linked monorepo package), you
 
 If the position points at `?.`, `??` or another newer operator in a dependency, you're probably on **webpack 4**, whose parser doesn't support optional chaining or nullish coalescing. Best fix: upgrade to webpack 5 (or the matching newer version of Create React App / your framework). Otherwise transpile that package with babel-loader as in Cause 4.
 
-## Cause 6: wrong loader order
+## Cause 6: a CSS loader is missing or in the wrong order
 
-`use` arrays run **right to left**. `['css-loader', 'style-loader']` is wrong; it must be `['style-loader', 'css-loader']` so `css-loader` runs first.
+`style-loader` alone doesn't parse CSS, so `use: ['style-loader']` still ends in this error; it needs `css-loader` too. `use` arrays run **right to left**, so the order must be `['style-loader', 'css-loader']`. The reverse order fails with a different message: `Module build failed (from ./node_modules/css-loader/...)`.
+
+## Cause 7: `'import' and 'export' may appear only with 'sourceType: module'`
+
+If that's the first line of the error, the nearest `package.json` says `"type": "commonjs"`, which recent versions of `npm init -y` write by default. webpack then refuses `import`/`export` in your `.js` files. Remove the line. (`"type": "module"` works too, but then a config that uses `module.exports` must be renamed to `webpack.config.cjs`.)
 
 After changing the config, restart the dev server: webpack doesn't reload its own config.

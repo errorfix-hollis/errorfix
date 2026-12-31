@@ -42,14 +42,15 @@ export interface User { id: string }
 import { User } from './types';
 ```
 
-Interfaces and type aliases are erased at compile time. Tools that transpile file-by-file (Vite/esbuild, swc, Babel) can't always tell it's a type, so the runtime import of `User` fails. Use type-only imports:
+Interfaces and type aliases are erased at compile time, so `User` doesn't exist at runtime. The import above fails when the tool keeps it in the output: Node running `.ts` files directly, Babel 8, or any setup with `verbatimModuleSyntax`. esbuild and Vite drop imports that are never used as a value, but they can't do that for a re-export (`export { User } from './types'`), so that fails in the browser. Use type-only imports and exports:
 
 ```ts
 import type { User } from './types';
 import { type User, createUser } from './users';
+export type { User } from './types';
 ```
 
-Enable `"verbatimModuleSyntax": true` (or `isolatedModules`) in `tsconfig.json` so the compiler flags these for you.
+Enable `"verbatimModuleSyntax": true` in `tsconfig.json` so the compiler flags both cases for you (`isolatedModules` only flags the re-exports).
 
 ## Cause 3: CommonJS package imported with named imports (Node)
 
@@ -93,6 +94,8 @@ After upgrading a library, an export may have moved (e.g. from the package root 
 node -e "import('some-pkg').then(m => console.log(Object.keys(m)))"
 ```
 
-## Cause 6: circular imports with `export *`
+## Cause 6: barrels with `export *`
 
-Re-export barrels (`index.js` with `export * from './a'`) combined with circular imports can make a name unavailable at link time, or two `export *` sources export the same name (which makes it ambiguous and silently not exported). Import directly from the source file to check, and break the cycle.
+`export * from './a.js'` never re-exports the `default` export, so `import x from './index.js'` fails unless the barrel also has `export { default } from './a.js'`. If two `export *` sources export the same name, the name is ambiguous and isn't exported at all; Chrome and Node then say `contains conflicting star exports for name 'x'`. Import directly from the source file to check, or re-export the name explicitly.
+
+Circular imports usually give a different error: `ReferenceError: Cannot access 'x' before initialization`.

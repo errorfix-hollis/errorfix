@@ -28,7 +28,7 @@ pip show flask werkzeug | grep -E "Name|Version"
 
 ## Cause 1: old Flask with new Werkzeug
 
-The traceback goes through `site-packages/flask/...`.
+The traceback goes through `site-packages/flask/...`. This affects Flask 2.2.3 and older; 2.2.4 stopped importing `url_quote`.
 
 **Fix (recommended):** upgrade Flask so it matches Werkzeug 3:
 
@@ -37,7 +37,7 @@ pip install -U flask werkzeug
 pip freeze | grep -iE "flask|werkzeug"   # then update requirements.txt
 ```
 
-Recent Flask versions declare a compatible Werkzeug range, so pip installs a matching pair.
+Flask 3 requires Werkzeug 3 or newer, so pip installs a matching pair.
 
 **Fix (keep old Flask):** pin Werkzeug to the 2.x line:
 
@@ -47,7 +47,7 @@ pip install "werkzeug<3"
 
 ```text
 # requirements.txt
-flask==2.2.5
+flask==2.2.3
 werkzeug<3
 ```
 

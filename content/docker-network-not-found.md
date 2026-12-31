@@ -32,7 +32,7 @@ docker compose down
 docker compose up -d --force-recreate
 ```
 
-Fix for a plain container: remove and run it again (data in named volumes is kept):
+Fix for a plain container: remove and run it again (data in named volumes is kept, but files written inside the container itself are lost; use the reattach method below if you need them):
 
 ```bash
 docker rm mycontainer
@@ -78,7 +78,7 @@ or `COMPOSE_PROJECT_NAME=myapp` in `.env`, then `docker compose up -d --force-re
 
 ## Cause 4: Docker Swarm overlay networks
 
-`docker run --network myoverlay` fails with `network myoverlay not found` if the overlay wasn't created with `--attachable`, or the node isn't a Swarm manager/worker:
+`docker run --network myoverlay` fails with `network myoverlay not found` if the node isn't part of the Swarm (any more). If the overlay exists but wasn't created with `--attachable`, the error is `network myoverlay not manually attachable`; recreate it with the flag:
 
 ```bash
 docker network create -d overlay --attachable myoverlay
@@ -98,4 +98,4 @@ As a last resort, stop Docker, move `local-kv.db` away and start Docker again; i
 
 ## Prevent it
 
-Avoid `docker system prune` while stopped containers you care about exist (it removes networks not used by *running* containers). Prefer `docker compose up` over `docker start` for Compose-managed containers, because Compose checks and recreates networks.
+Avoid `docker network prune` while stopped containers you care about exist: it removes networks that no *running* container uses. `docker system prune` goes further and deletes the stopped containers themselves. Prefer `docker compose up` over `docker start` for Compose-managed containers, because Compose checks and recreates networks.

@@ -59,8 +59,8 @@ The Tk development headers must be present *before* building Python, then rebuil
 ```bash
 # Ubuntu/Debian
 sudo apt install tk-dev
-# macOS
-brew install tcl-tk
+# macOS (Homebrew's plain tcl-tk is now 9.x, which only Python 3.14+ supports)
+brew install tcl-tk@8
 
 pyenv uninstall 3.12.4
 pyenv install 3.12.4

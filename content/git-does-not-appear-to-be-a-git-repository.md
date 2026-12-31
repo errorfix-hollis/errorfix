@@ -85,7 +85,7 @@ git remote set-url origin /new/path/project.git
 
 ## Cause 6: SSH URL with a wrong path on a self-hosted server
 
-For `ssh://user@server/srv/git/project.git`, the server can't find a repository at that path. Check the repository really exists there (`ls /srv/git/project.git` on the server) and that it's a bare repository created with `git init --bare`.
+For `ssh://user@server/srv/git/project.git`, the server can't find a repository at that path. Check the directory really exists there (`ls /srv/git/project.git` on the server) and that it is a Git repository; repositories you push to are normally created with `git init --bare`.
 
 ## Checking the result
 

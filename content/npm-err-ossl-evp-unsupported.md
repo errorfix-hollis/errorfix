@@ -21,13 +21,14 @@ related: [npm-eresolve-unable-to-resolve-dependency-tree]
 
 Node.js 17 and later ship with **OpenSSL 3**, which disables old hash algorithms such as MD4 by default. Webpack 4 (and early webpack 5) uses MD4 to hash files, so the build crashes.
 
-Typical setups that hit this: Create React App with `react-scripts` 4, Vue CLI 4, Angular 11 or older, Gatsby 2/3, Storybook 6 on webpack 4.
+Typical setups that hit this: Create React App with `react-scripts` 4, Vue CLI 4, Angular 12 or older, Gatsby 2, Storybook 6 on webpack 4.
 
 ## Fix 1: upgrade the tooling (best)
 
 ```bash
 npm install react-scripts@latest      # Create React App
 npm install webpack@latest            # plain webpack (5.61+ has its own MD4)
+npm install webpack@4.47.0            # must stay on webpack 4: this release fixes the crash too
 ```
 
 For Vue CLI, Angular or Next.js, upgrade to a version that supports Node 18+.

@@ -38,7 +38,7 @@ New terminals usually open in your home folder, not your project folder.
 Common mismatches:
 
 - Windows hides extensions, so a file saved from Notepad may really be `main.py.txt`. Run `dir` to see the full name, or enable *File name extensions* in Explorer.
-- Case matters on Linux and macOS: `App.py` is not `app.py`.
+- Case matters on Linux: `App.py` is not `app.py`. (Windows and default macOS disks ignore case, so this often shows up only after deploying or in Docker.)
 - The script lives in a subfolder: `python src/main.py`.
 
 ## Cause 3: spaces in the path

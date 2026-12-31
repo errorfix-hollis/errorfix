@@ -13,7 +13,7 @@ related: [python-modulenotfounderror-no-module-named, python-attributeerror-none
 ---
 ## What it means
 
-When Python executes a name, it searches local scope, then enclosing functions, then module globals, then builtins (the LEGB rule). If the name isn't found anywhere, you get `NameError`. Python 3.10+ often adds a hint like `Did you mean: 'totals'?` or `Did you forget to import 'os'?`.
+When Python executes a name, it searches local scope, then enclosing functions, then module globals, then builtins (the LEGB rule). If the name isn't found anywhere, you get `NameError`. Python 3.10+ often adds a hint like `Did you mean: 'totals'?`, and 3.12+ also `Did you forget to import 'os'?` for standard library modules.
 
 ## Cause 1: typo or wrong case
 

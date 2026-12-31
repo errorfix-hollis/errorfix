@@ -15,7 +15,7 @@ related: [linux-e-unable-to-locate-package, linux-dpkg-returned-an-error-code-1,
 ---
 ## What it means
 
-Every apt repository publishes a signed `Release`/`InRelease` file listing the SHA256 of each index (`Packages`, `Sources`, ...) and every `.deb`. apt downloaded a file whose hash differs from the expected one, so it refuses to use it. That's a safety feature: the file is incomplete, stale or tampered with.
+Every apt repository publishes a signed `Release`/`InRelease` file listing the SHA256 of each index (`Packages`, `Sources`, ...), and the `Packages` index lists the SHA256 of every `.deb`. apt downloaded a file whose hash differs from the expected one, so it refuses to use it. That's a safety feature: the file is incomplete, stale or tampered with.
 
 It is almost never your fault, and almost never fixed by retrying `apt-get install` with flags.
 
@@ -31,10 +31,11 @@ This removes partially downloaded or corrupt index files. Re-run `apt-get instal
 
 ## Fix 2: the mirror is in the middle of syncing
 
-Mirrors update every few hours. During a sync the `Release` file and the indexes can briefly disagree. Wait 10–30 minutes and retry, or switch mirror. On Ubuntu edit `/etc/apt/sources.list` (or `/etc/apt/sources.list.d/ubuntu.sources` on 24.04+):
+Mirrors update every few hours. During a sync the `Release` file and the indexes can briefly disagree. Wait 10–30 minutes and retry, or switch mirror. On Ubuntu the mirror is set in `/etc/apt/sources.list`, or in `/etc/apt/sources.list.d/ubuntu.sources` on 24.04+. To go back to the main archive:
 
 ```bash
-sudo sed -i 's|http://[a-z]*\.\?archive.ubuntu.com|http://archive.ubuntu.com|g' /etc/apt/sources.list
+f=/etc/apt/sources.list.d/ubuntu.sources      # before 24.04: f=/etc/apt/sources.list
+sudo sed -i.bak 's|http://[a-z0-9.-]*archive.ubuntu.com|http://archive.ubuntu.com|g' "$f"
 sudo apt-get update
 ```
 

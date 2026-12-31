@@ -6,7 +6,7 @@ error_full: |
   accept4: too many open files
 cat: linux
 description: A process hit its file descriptor limit (ulimit -n), or file watchers hit the inotify limit. Raise the limit, or fix code that leaks open files/sockets.
-tldr: "Check the limit with `ulimit -n`. Raise it for the session: `ulimit -n 65535`; for services set `LimitNOFILE=65535` in the systemd unit. For `EMFILE ... watch` errors from dev servers, raise `fs.inotify.max_user_watches`."
+tldr: "Check the limit with `ulimit -n`. Raise it for the session: `ulimit -n 65535`; for services set `LimitNOFILE=65535` in the systemd unit. For `EMFILE ... watch` errors from dev servers, raise `fs.inotify.max_user_instances`."
 keywords: linux too many open files emfile errno 24 ulimit -n nofile limits.conf LimitNOFILE inotify max_user_watches node watch
 related: [linux-no-space-left-on-device, linux-address-already-in-use]
 ---
@@ -35,7 +35,7 @@ Permanent for user logins, in `/etc/security/limits.conf`:
 *   hard  nofile  65535
 ```
 
-Log out and back in.
+Log out and back in. The `*` lines don't apply to root; add separate `root` lines if you need them.
 
 ## Fix 2: services under systemd
 
@@ -58,7 +58,7 @@ For Docker containers: `docker run --ulimit nofile=65535:65535 ...`.
 
 ## Fix 3: file watchers (`EMFILE: watch`, `ENOSPC: System limit for number of file watchers reached`)
 
-Node dev servers (webpack, Vite, Jest, nodemon) and IDEs use inotify watches:
+Node dev servers (webpack, Vite, Jest, nodemon) and IDEs use inotify. `EMFILE ... watch` means too many inotify *instances* (often 128 per user); `ENOSPC` means too many *watches*. Raise both:
 
 ```bash
 echo "fs.inotify.max_user_watches=524288" | sudo tee /etc/sysctl.d/99-inotify.conf

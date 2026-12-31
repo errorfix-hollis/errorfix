@@ -85,7 +85,7 @@ SELECT current_user, current_database();
 SELECT has_schema_privilege('myuser', 'public', 'CREATE');
 ```
 
-In `\dn+`, an ACL entry like `myuser=UC/postgres` means USAGE (U) and CREATE (C).
+In `\dn+`, an ACL entry like `myuser=UC/pg_database_owner` means USAGE (U) and CREATE (C); the part after the slash is who granted it.
 
 ## Docker and managed databases
 
@@ -101,4 +101,4 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO myuser;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO myuser;
 ```
 
-Sequence privileges are needed for `serial` / identity inserts (`permission denied for sequence users_id_seq`).
+Sequence privileges are needed for inserts into tables with `serial` columns (`permission denied for sequence users_id_seq`). Identity columns (`GENERATED ... AS IDENTITY`) don't need them.

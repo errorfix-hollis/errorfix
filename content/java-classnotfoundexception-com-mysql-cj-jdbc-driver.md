@@ -20,7 +20,7 @@ The driver is a separate library, MySQL Connector/J. It is not part of the JDK.
 
 ## Fix 1: Maven
 
-Use the current artifact coordinates (`com.mysql:mysql-connector-j`; the old `mysql:mysql-connector-java` was relocated after 8.0.31):
+Use the current artifact coordinates (`com.mysql:mysql-connector-j`; the old `mysql:mysql-connector-java` was relocated starting with 8.0.31):
 
 ```xml
 <dependency>

@@ -41,7 +41,7 @@ Double-quoted names are case-sensitive: `"User"` and `"user"` are different tabl
 |---|---|
 | `` `name` `` (backticks) | `"name"` |
 | `id INT AUTO_INCREMENT PRIMARY KEY` | `id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` (or `SERIAL`) |
-| `LIMIT 10, 20` | `LIMIT 20 OFFSET 10` |
+| `LIMIT 10, 20` (error: `LIMIT #,# syntax is not supported`) | `LIMIT 20 OFFSET 10` |
 | `INSERT ... ON DUPLICATE KEY UPDATE` | `INSERT ... ON CONFLICT (col) DO UPDATE SET ...` |
 | `ENGINE=InnoDB` at the end of CREATE TABLE | remove it |
 | `UNSIGNED` | remove it (use a `CHECK (col >= 0)` constraint if needed) |
@@ -84,10 +84,10 @@ cur.execute(sql.SQL("SELECT * FROM {}").format(sql.Identifier(table)))
 ```sql
 SELECT id, name, FROM users;            -- near "FROM": trailing comma
 CREATE TABLE t (id int, name text,);    -- near ")": trailing comma
-SELECT 1 SELECT 2;                      -- near "SELECT": missing ;
+SELECT id FROM a SELECT id FROM b;      -- near "SELECT": missing ;
 ```
 
-A missing semicolon in a script makes the error point at the *start of the next statement*. A missing closing quote can push the error to the very end of the input (`syntax error at end of input`).
+A missing semicolon in a script makes the error point at the *start of the next statement*. A missing closing parenthesis can push the error to the very end of the statement (`syntax error at end of input`), and a missing closing quote gives its own message, `unterminated quoted string at or near "'..."`.
 
 ## Cause 6: features from a newer PostgreSQL version
 

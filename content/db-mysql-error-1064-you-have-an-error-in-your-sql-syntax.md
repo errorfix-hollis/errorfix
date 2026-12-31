@@ -35,7 +35,7 @@ Or rename the column. Most ORMs have an option to always quote identifiers.
 - Strings use single quotes: `WHERE name = 'Bob'`.
 - Identifiers use backticks: `` `first name` ``.
 - Double quotes are strings in MySQL by default, unless `ANSI_QUOTES` is enabled.
-- Typographic quotes (`’ “`) pasted from docs or chat are not quotes at all.
+- Typographic quotes (`’ “`) pasted from docs or chat are not quotes at all. MySQL reads them as part of a name, so you get 1064, or `Unknown column '’Bob’'` if the text has no spaces.
 
 An unescaped apostrophe also breaks the statement: `'O'Brien'`. Use parameterized queries instead of building SQL by string concatenation — that fixes quoting and prevents SQL injection:
 
