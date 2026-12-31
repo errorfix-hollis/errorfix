@@ -20,7 +20,7 @@ A Unix timestamp (epoch time) is the number of seconds since **1970-01-01 00:00:
 | 16 | microseconds | `1700000000000000` | Python `time.time_ns()//1000`, PostgreSQL internals |
 | 19 | nanoseconds | `1700000000000000000` | Go `UnixNano()`, `time.time_ns()` |
 
-This converter guesses the unit from the size of the number. A classic bug is passing seconds to something that expects milliseconds, which gives a date in January 1970; the reverse gives a date tens of thousands of years in the future.
+This converter guesses the unit from the size of the number: below 100,000,000,000 it is read as seconds, so a millisecond value from before March 1973 is misread. JavaScript dates have millisecond precision, so the digits after that are dropped. A classic bug is passing seconds to something that expects milliseconds, which gives a date in January 1970; the reverse gives a date tens of thousands of years in the future.
 
 ## Getting the current timestamp
 

@@ -13,7 +13,9 @@ related: [db-mysql-error-1064-you-have-an-error-in-your-sql-syntax, db-postgres-
 
 Each main clause (`SELECT`, `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `SET`, `VALUES`, `RETURNING`) starts a new line, and the items inside it are indented below it, one per line. `JOIN`s are indented under `FROM`, and top-level `AND`/`OR` conditions get their own lines so you can comment them out one at a time. Subqueries and CTE bodies are indented one level deeper. Parentheses that are not subqueries (function calls, `IN (1, 2, 3)`, window clauses like `OVER (PARTITION BY …)`) stay on one line.
 
-String literals, quoted identifiers (`"col"`, `` `col` ``, `[col]`), PostgreSQL dollar-quoted bodies (`$$…$$`) and comments are never changed. Only unquoted keywords and built-in function names are re-cased, which is safe because SQL keywords are case-insensitive.
+String literals, quoted identifiers (`"col"`, `` `col` ``, `[col]`), PostgreSQL dollar-quoted bodies (`$$…$$`) and comments are kept as they are; only white space around them changes. Unquoted keywords and built-in function names are re-cased. The formatter does not know your tables, so a column or table that is named like a keyword can be re-cased too. That matters only where names are case-sensitive, such as table names in MySQL on Linux: quote the name or choose to keep the keyword case.
+
+Databases disagree about `\` in strings: MySQL treats `\'` as an escaped quote, the others do not. The formatter picks the reading in which every string is closed, and warns you when both are possible.
 
 ## Use it to find syntax errors
 
@@ -28,4 +30,4 @@ In PostgreSQL, a mixed-case identifier that is not quoted is folded to lowercase
 
 ## Minify
 
-**Minify** removes comments and line breaks, which is handy for log lines, one-line `psql -c "…"` commands or embedding a query in JSON. Watch out: a `--` comment inside a minified query would comment out the rest of the line, which is why minify strips comments.
+**Minify** removes comments and line breaks, which is handy for log lines, one-line `psql -c "…"` commands or embedding a query in JSON. Watch out: a `--` comment inside a minified query would comment out the rest of the line, which is why minify strips comments. Optimizer hints (`/*+ … */`) and MySQL version comments (`/*! … */`) are kept. In MySQL, `--` starts a comment only when a space follows; here it always does, so write `5 - -1` instead of `5--1`.

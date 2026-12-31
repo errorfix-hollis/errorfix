@@ -44,6 +44,6 @@ related: [js-is-not-a-function, python-keyerror]
 - `str.match(/x/g)` returns only the matched strings, without groups; use `str.matchAll(/x/g)` to get groups for every match. `matchAll` and `replaceAll` throw a TypeError if the regex lacks the `g` flag.
 - A global regex keeps state in `lastIndex`, so calling `re.test()` repeatedly on different strings can alternate between `true` and `false`.
 - Calling `.match()` on something that is not a string fails with [x.match is not a function](/javascript/js-is-not-a-function/); convert with `String(x)` first.
-- Patterns like `(a+)+$` can backtrack catastrophically on long inputs and freeze the page (ReDoS). Prefer specific character classes over nested quantifiers.
+- Patterns like `(a+)+$` can backtrack catastrophically on long inputs and freeze the page (ReDoS). Prefer specific character classes over nested quantifiers. This tester has no time limit, so such a pattern freezes this tab too: close it if that happens.
 
 Python's `re`, PCRE (PHP) and Go's RE2 differ in details: Python uses `(?P<name>…)`, and RE2 has no lookarounds or backreferences.

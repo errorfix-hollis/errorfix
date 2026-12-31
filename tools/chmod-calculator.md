@@ -28,7 +28,7 @@ For **directories**, `r` lets you list names, `w` lets you create and delete ent
 
 ## Special bits
 
-The optional fourth (leading) digit holds **setuid = 4** (run as the file owner, e.g. `passwd`), **setgid = 2** (run as the group; on directories new files inherit the group) and **sticky = 1** (on directories only the owner can delete files). In `ls -l` they appear as `s`/`t` in the execute position, or capital `S`/`T` when execute is not set.
+The optional fourth (leading) digit holds **setuid = 4** (run as the file owner, e.g. `passwd`), **setgid = 2** (run as the group; on directories new files inherit the group) and **sticky = 1** (on directories only the owner can delete files). In `ls -l` they appear as `s`/`t` in the execute position, or capital `S`/`T` when execute is not set. On Linux, `chmod 755 dir` does not remove setuid or setgid from a **directory**: use `chmod g-s dir` or `chmod 00755 dir`.
 
 ## Common fixes
 

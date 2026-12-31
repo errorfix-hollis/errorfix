@@ -21,13 +21,13 @@ related: [git-gh001-large-files-detected, git-gh013-repository-rule-violations, 
 | `!keep.log` | re-include something an earlier pattern excluded (the last matching line wins) |
 | `\#file`, `\!file` | a name that really starts with `#` or `!` |
 
-The tester was checked against `git ls-files --ignored` and `git check-ignore` on more than a hundred paths.
+The tester and all templates were checked against `git check-ignore` with about 15,000 random pattern and path combinations.
 
 ## Why is my .gitignore not working?
 
 - **The file is already tracked.** .gitignore only affects untracked files. Stop tracking it but keep the local copy with `git rm --cached path` (add `-r` for a folder) and commit.
 - **A parent directory is excluded.** `!` cannot re-include a file inside an ignored directory, because git never looks inside it. Write `dir/*` and `!dir/keep.txt` instead of `dir/` and `!dir/keep.txt`.
-- **Trailing spaces or a BOM.** `*.log ` with a trailing space does not match `a.log`. Windows editors sometimes save the file as UTF-16, which git cannot read.
+- **Encoding or a trailing tab.** Windows editors and PowerShell's `>` can save the file as UTF-16, which git cannot read. Git ignores spaces at the end of a pattern, but not a tab.
 - **Wrong place.** Patterns are relative to the folder the .gitignore lives in. Machine-specific junk (`.DS_Store`, IDE folders) can also go in a global file: `git config --global core.excludesFile ~/.gitignore_global`.
 
 Ignore `node_modules/`, build output, large binaries and `.env` files *before* the first commit. Committing them is how people end up with [GH001: large files detected](/git/git-gh001-large-files-detected/) or [GH013 secret-scanning rejections](/git/git-gh013-repository-rule-violations/), and removing them later means rewriting history.

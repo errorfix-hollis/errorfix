@@ -32,6 +32,6 @@ If you got an error like `Unexpected token < in JSON at position 0`, you are not
 
 ## Format vs. minify
 
-**Format** (pretty-print) adds indentation and line breaks so humans can read and diff the data. **Minify** removes all optional whitespace to make the payload smaller for APIs and config storage. Both produce exactly the same data. **Sort keys** orders object keys alphabetically, which makes two JSON documents much easier to compare.
+**Format** (pretty-print) adds indentation and line breaks so humans can read and diff the data. **Minify** removes all optional whitespace to make the payload smaller for APIs and config storage. Both only change white space: long numbers, `1.0`, escapes and duplicate keys stay exactly as you typed them, and the tool tells you about duplicate keys. **Sort keys** orders object keys alphabetically, which makes two JSON documents much easier to compare.
 
 Your JSON is parsed by your own browser's `JSON.parse`. It is never uploaded, so it is safe to paste API responses or config files that contain internal data.

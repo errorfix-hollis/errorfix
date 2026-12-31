@@ -18,7 +18,7 @@ related: [git-lf-will-be-replaced-by-crlf, python-taberror-inconsistent-use-of-t
 | Tabs and spaces mixed | Python `TabError: inconsistent use of tabs and spaces`, YAML "found character that cannot start any token" | Convert tabs to spaces ([TabError](/python/python-taberror-inconsistent-use-of-tabs/)) |
 | UTF-8 BOM | `Unexpected token` in JSON, `#!` line ignored, PHP "headers already sent" | Remove the BOM |
 | Non-breaking space (U+00A0) | `SyntaxError: invalid non-printable character`, "command not found" for a pasted command | Replace with a normal space |
-| Zero-width space (U+200B) | A variable or key that "exists" but is never found | Remove it |
+| Zero-width space (U+200B) | A variable or key that "exists" but is never found | Remove it (joiners inside combined emoji are kept) |
 | Smart quotes `“ ”` | Syntax errors in code copied from documents or chat | Straighten them |
 
 ## Pasting vs opening a file

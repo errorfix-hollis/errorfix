@@ -30,7 +30,9 @@ YAML guesses types for unquoted values, and YAML 1.1 parsers (PyYAML, docker-com
 - `0755` is octal 493 in YAML 1.1 but 755 in YAML 1.2; `22:22` is a base-60 number in YAML 1.1. Always quote port mappings in Compose files: `- "8080:80"`.
 - Version numbers like `1.10` become the float `1.1`; long numeric IDs lose precision.
 
-The validator flags these as warnings. When in doubt, quote strings.
+- `2024-01-01` becomes a date and `1_000` a number in PyYAML.
+
+The validator reads values the YAML 1.2 way and warns about the ones that YAML 1.1 parsers read differently, except for numbers like `1.10`. When in doubt, quote strings.
 
 ## Block scalars: `|` vs `>`
 
@@ -38,4 +40,6 @@ The validator flags these as warnings. When in doubt, quote strings.
 
 ## What is supported
 
-Block mappings and sequences, flow `[ ]` and `{ }` collections, single- and double-quoted strings with escapes, comments, `|` and `>` block scalars, anchors, aliases and `<<` merge keys, tags like `!!str`, and multiple `---` documents (converted to a JSON array). Complex `? ` keys are not supported. Everything is parsed by JavaScript in your own browser; nothing is uploaded.
+Block mappings and sequences, flow `[ ]` and `{ }` collections, single- and double-quoted strings with escapes, comments, `|` and `>` block scalars, anchors, aliases and `<<` merge keys, tags like `!!str`, and multiple `---` documents (converted to a JSON array). Complex `? ` keys, and anchors or tags on a mapping key, are not supported and are reported as errors.
+
+The parser was checked against the official YAML test suite. Every valid document it accepts gives the right data. It rejects some rare but valid layouts, and it is more forgiving than the specification: about a quarter of the suite's deliberately invalid files (odd tabs, badly indented multi-line strings, wrong `%` directives) pass here and fail in stricter parsers. Everything is parsed by JavaScript in your own browser; nothing is uploaded.

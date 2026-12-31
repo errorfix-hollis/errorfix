@@ -28,10 +28,13 @@ related: [docker-port-is-already-allocated, docker-compose-additional-property-i
 ## Gotchas the converter handles
 
 - **Always quote ports.** YAML 1.1 reads `22:22` as a base-60 number (1342), so the converter always writes ports as strings.
-- **`$` must be doubled.** Compose substitutes `${VAR}` and `$VAR` from your shell and `.env`, so a password like `pa$word` must be written `pa$$word`. The converter does this for you.
+- **A literal `$` must be doubled.** Compose substitutes `${VAR}` and `$VAR` from your shell and `.env`, so a password like `'pa$word'` must be written `pa$$word`. The converter doubles every `$` that your shell would keep as text (in single quotes or escaped). An unquoted or double-quoted `$VAR` stays as it is, with a warning, so that Compose fills it in.
 - **`restart: "no"`** needs quotes, because a bare `no` is a boolean in YAML.
 - **`$(pwd)` becomes `.`**. Relative paths in compose.yaml are relative to the file itself.
+- **Unknown flags stop the conversion.** A misspelled flag gives an error, because its value could be mistaken for the image. Valid flags without a Compose equivalent are listed as warnings.
 - **`--rm` and `-d` are not file settings.** Use `docker compose up -d`, and `docker compose run --rm service` for one-off tasks.
 - **Named volumes get a project prefix.** `pgdata` becomes `myproject_pgdata`, so add `external: true` to reuse data created by `docker run`.
+
+The converter was tested by running about 100 `docker run` commands and the generated files through the real docker CLI and Docker Compose v5, and comparing the containers they ask the Docker Engine to create. Read the warnings: they list what could not be carried over.
 
 You don't need a top-level `version:` key any more (see [the attribute `version` is obsolete](/docker/docker-compose-version-is-obsolete/)). If `docker compose up` then fails with [port is already allocated](/docker/docker-port-is-already-allocated/), the old `docker run` container is probably still running: `docker rm -f <name>` first.

@@ -36,14 +36,15 @@ related: [linux-command-not-found, linux-permission-denied-running-script, linux
 
 ## The day-of-month / day-of-week trap
 
-If **both** day fields are restricted, cron runs when **either** matches. `0 0 13 * 5` runs on every 13th *and* every Friday, not only on Friday the 13th. If one of the two fields starts with `*`, both must match. The explainer and next-run list above follow this rule.
+If **both** day fields are restricted, cron runs when **either** matches. `0 0 13 * 5` runs on every 13th *and* every Friday, not only on Friday the 13th. If one of the two fields starts with `*`, both must match. The explainer and next-run list above follow this rule (it is how Debian and Ubuntu cron work; some other schedulers treat `*/2` in a day field as restricted).
 
 ## Why a cron job doesn't run
 
 - **Different environment.** Cron runs with a minimal `PATH` (usually `/usr/bin:/bin`), no shell profile and no virtualenv. Use absolute paths to every program, or you get [command not found](/linux/linux-command-not-found/).
 - **Script not executable** or has Windows line endings: see [permission denied](/linux/linux-permission-denied-running-script/) and [bad interpreter](/linux/linux-bad-interpreter-no-such-file/).
 - **Time zone.** Cron uses the server's time zone (check `timedatectl`), not yours.
+- **Daylight saving time.** A job set for 02:30 does not have a 02:30 on the day clocks go forward: Debian's cron runs it shortly after the change, while the list above skips that day. When clocks go back, a job at a fixed time runs once, and a job with `*` in the minute or hour field runs in both hours.
 - **`%` in the command** is turned into a newline by cron; escape it as `\%`.
 - **No output.** Append `>> /tmp/job.log 2>&1` to capture errors, and check `grep CRON /var/log/syslog` or `journalctl -u cron`.
 
-Six-field expressions with seconds (Quartz, Spring `@Scheduled`) are a different dialect and are not standard crontab syntax.
+Six-field expressions with seconds (Quartz, Spring `@Scheduled`) are a different dialect and are not standard crontab syntax. `?` and `5/10` are Quartz forms too: Debian and Ubuntu cron reject them (write `*` and `5-59/10`).
