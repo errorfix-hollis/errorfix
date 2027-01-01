@@ -40,6 +40,8 @@ kubectl exec <pod> -- wget -qO- http://localhost:8080/healthz
 kubectl port-forward <pod> 8080:8080   # then curl localhost:8080/healthz
 ```
 
+Both of these connect through the pod's loopback address. If they work but the probe gets `connection refused`, the app is listening on `127.0.0.1` only.
+
 ## Cause 2: the app starts slower than the probe allows
 
 JVM, Rails, Django or ML-model containers can take a minute to start. If liveness kicks in before that, the container is killed during startup, forever. Use a `startupProbe`; liveness and readiness are paused until it succeeds:

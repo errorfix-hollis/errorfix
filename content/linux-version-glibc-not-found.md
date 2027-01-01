@@ -75,4 +75,4 @@ Copying a newer `libc.so.6` into `/lib` or installing glibc from source over the
 
 ## Related: "No such file or directory" for an existing file
 
-If running `./myapp` says `No such file or directory` although the file exists, the binary's ELF interpreter (e.g. `/lib64/ld-linux-x86-64.so.2`, or musl's loader) is missing. Check with `file ./myapp`.
+If running `./myapp` says `No such file or directory` (newer bash: `cannot execute: required file not found`) although the file exists, the binary's ELF interpreter (e.g. `/lib64/ld-linux-x86-64.so.2`, or musl's loader) is missing. Check with `file ./myapp`.

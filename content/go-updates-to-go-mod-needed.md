@@ -6,7 +6,7 @@ error_full: |
   go: inconsistent vendoring in /src/app:
   	github.com/pkg/errors@v0.9.1: is explicitly required in go.mod, but not marked as explicit in vendor/modules.txt
 cat: go
-description: "Since Go 1.16, build commands no longer edit go.mod automatically. The module's go.mod (or vendor/modules.txt) is out of date with the imports or the requirements, so the go command refuses to build until you update it."
+description: "Since Go 1.16, build commands no longer edit go.mod automatically. The module's go.mod (or vendor/modules.txt) doesn't match what the dependencies require, so the go command refuses to build until you update it."
 tldr: "Run `go mod tidy` and commit both `go.mod` and `go.sum`. If you vendor dependencies, follow it with `go mod vendor`. In CI, run `go mod tidy` locally first; don't use `-mod=mod` to hide the drift."
 keywords: go updates to go.mod needed go mod tidy inconsistent vendoring go.sum -mod=mod readonly go 1.16 go build go test ci go.mod out of date
 related: [go-missing-go-sum-entry, go-no-required-module-provides-package, go-cannot-find-main-module]
@@ -17,11 +17,13 @@ Go 1.16 made `-mod=readonly` the default for `go build`, `go test`, `go run` and
 
 Typical triggers:
 
-- You imported a new package, or removed the last import of one.
-- You edited `go.mod` by hand (changed a version, removed a line, added a `replace`).
+- You edited `go.mod` by hand: lowered or removed a requirement that another dependency needs, or wrote a branch name instead of a version.
 - A merge or rebase combined two different `go.mod` files.
-- The `go` directive or toolchain changed (e.g. a dependency needs a newer `go` version, Go 1.21+).
-- `vendor/modules.txt` no longer matches `go.mod`.
+- A module you `replace` with a local folder changed its own `go.mod`.
+- A dependency needs a newer `go` version than your `go` line (Go 1.21+).
+- `vendor/modules.txt` no longer matches `go.mod` (this gives the `inconsistent vendoring` message).
+
+Importing a package that isn't in `go.mod` at all gives a different error, [no required module provides package](/go/go-no-required-module-provides-package/), and a version without checksums gives [missing go.sum entry](/go/go-missing-go-sum-entry/).
 
 ## Fix 1: tidy and commit
 
@@ -54,7 +56,7 @@ If you don't actually want vendoring, delete `vendor/` and the go command will u
 
 ## Fix 3: Docker builds and CI
 
-A common Dockerfile mistake is copying `go.mod`/`go.sum`, running `go mod download`, then copying source that imports packages not in `go.mod`. Docker isn't the problem; the repo is out of date. Run `go mod tidy` locally and commit.
+If the build works on your machine but fails in Docker or CI, the committed `go.mod`/`go.sum` are usually older than your local copies. Docker isn't the problem; the repo is out of date. Run `go mod tidy` locally and commit.
 
 Add a check to CI so drift is caught early:
 

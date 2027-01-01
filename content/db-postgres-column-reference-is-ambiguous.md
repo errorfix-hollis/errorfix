@@ -14,7 +14,7 @@ related: [db-postgres-column-does-not-exist, db-postgres-syntax-error-at-or-near
 ---
 ## What it means
 
-An unqualified name must resolve to exactly one thing. There are two situations where it doesn't, and the `DETAIL` line tells you which one you're in.
+An unqualified name must resolve to exactly one thing. There are two situations where it doesn't, and the `DETAIL` line tells you which one you're in: a clash with a PL/pgSQL variable has one, a plain clash between joined tables doesn't.
 
 ## Cause 1: the same column in joined tables
 
@@ -59,9 +59,10 @@ RETURN QUERY SELECT u.id, u.email FROM users u WHERE u.id = p_id;
 
 A parameter can also be qualified with the function name (`get_user.p_id`).
 
-**Fix B: rename the variables.** A naming convention (`p_` for parameters, `v_` for variables, distinct output names) avoids the problem entirely:
+**Fix B: rename the variables.** A naming convention (`p_` for parameters, `v_` for variables, distinct output names) avoids the problem entirely. Changing the output column names of an existing function needs a `DROP FUNCTION` first (`CREATE OR REPLACE` fails with `cannot change return type of existing function`), and dropping it also drops its grants:
 
 ```sql
+DROP FUNCTION IF EXISTS get_user(int);
 CREATE FUNCTION get_user(p_id int)
 RETURNS TABLE (user_id int, user_email text) AS $$
 BEGIN

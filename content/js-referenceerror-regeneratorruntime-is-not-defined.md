@@ -5,7 +5,7 @@ error_full: |
       at eval (index.js:12)
 cat: javascript
 description: "Babel compiled your `async` functions or generators down to ES5 using the regenerator transform, and the generated code expects a global `regeneratorRuntime` helper that was never loaded."
-tldr: "Upgrade Babel (`npm i -D @babel/core@latest @babel/preset-env@latest`; since 7.18 the helper is inlined), or stop transpiling async for modern targets (`targets: 'defaults'` or `{ node: 'current' }` for Jest), or add `@babel/plugin-transform-runtime` + `@babel/runtime`, or `import 'regenerator-runtime/runtime'` at your entry point."
+tldr: "Upgrade Babel (`npm i -D @babel/core@7 @babel/preset-env@7`; since 7.18 the helper is inlined), or stop transpiling async for modern targets (`targets: 'defaults'` or `{ node: 'current' }` for Jest), or add `@babel/plugin-transform-runtime` + `@babel/runtime`, or `import 'regenerator-runtime/runtime'` at your entry point."
 keywords: referenceerror regeneratorruntime is not defined babel async await generator preset-env transform-runtime regenerator-runtime jest webpack parcel
 related: [js-referenceerror-is-not-defined, js-syntaxerror-await-is-only-valid-in-async-functions, js-require-is-not-defined]
 ---
@@ -20,9 +20,11 @@ So there are two ways out: provide the runtime, or don't transform async functio
 Babel 7.18 started inlining the regenerator runtime helper into the compiled output, so the global is no longer needed. If your lockfile pins an older Babel:
 
 ```bash
-npm i -D @babel/core@latest @babel/preset-env@latest
+npm i -D @babel/core@7 @babel/preset-env@7
 npm ls @babel/core   # make sure only one, recent copy is used
 ```
+
+This stays on Babel 7, so your config keeps working. `@latest` now installs Babel 8, a major upgrade that needs Node 22.18+ or 24.11+.
 
 This is often enough on its own for projects that hit this error after years without dependency updates.
 
@@ -92,7 +94,7 @@ The old `@babel/polyfill` package is deprecated; use `core-js` (with `useBuiltIn
 ## Check what Babel is doing
 
 ```bash
-npx babel src/file.js | grep regeneratorRuntime
+npx babel src/file.js | grep -E '(^|[^_])regeneratorRuntime\.'
 ```
 
-If the output still contains `regeneratorRuntime`, your target or plugin change isn't being applied — check for a second config file (`.babelrc` vs `babel.config.js`) or a framework preset that overrides targets.
+(Needs `@babel/cli`. A `_regeneratorRuntime` with a leading underscore is the inlined or imported helper and is fine.) If the output still uses the bare `regeneratorRuntime.mark(...)`, your upgrade, target or plugin change isn't being applied — check for a second config file (`.babelrc` vs `babel.config.js`) or a framework preset that overrides targets.

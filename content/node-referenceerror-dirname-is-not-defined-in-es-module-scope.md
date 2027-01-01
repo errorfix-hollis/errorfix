@@ -7,7 +7,7 @@ error_full: |
   ReferenceError: __dirname is not defined in ES module scope
   This file is being treated as an ES module because it has a '.js' file extension and '/home/me/app/package.json' contains "type": "module". To treat it as a CommonJS script, rename it to use the '.cjs' file extension.
 cat: javascript
-description: "`__dirname` and `__filename` only exist in CommonJS modules. Your file is running as an ES module (because of `\"type\": \"module\"` or a `.mjs` extension), where they are not defined."
+description: "`__dirname` and `__filename` only exist in CommonJS modules. Your file is running as an ES module (because of `\"type\": \"module\"`, a `.mjs` extension or `import`/`export` syntax), where they are not defined."
 tldr: "On Node 20.11+ use `import.meta.dirname` and `import.meta.filename`. On older Node, rebuild them: `import { fileURLToPath } from 'node:url'; import path from 'node:path'; const __filename = fileURLToPath(import.meta.url); const __dirname = path.dirname(__filename);`. Or rename the file to `.cjs` if it should stay CommonJS."
 keywords: node __dirname is not defined in es module scope __filename import.meta.url fileURLToPath import.meta.dirname type module mjs esm commonjs
 related: [js-require-is-not-defined, node-cannot-use-import-statement-outside-a-module, node-err-require-esm]
@@ -20,7 +20,8 @@ Node treats a file as an ES module when:
 
 - the nearest `package.json` has `"type": "module"` and the file ends in `.js`, or
 - the file ends in `.mjs`, or
-- it's loaded with `--input-type=module` / via `import()` of an ESM file.
+- it's a `.js` file with no `"type"` field in the nearest `package.json`, and it contains `import`/`export` syntax (Node 20.19+ and 22.7+ detect this automatically), or
+- the code is passed with `--eval` or stdin and `--input-type=module`.
 
 The same root cause produces `ReferenceError: require is not defined in ES module scope` and `exports is not defined in ES module scope`.
 
@@ -63,7 +64,7 @@ const data = await readFile(new URL('./data.json', import.meta.url), 'utf8');
 If the code is written for CommonJS (uses `require`, `module.exports`, `__dirname`), don't run it as ESM:
 
 - rename that one file to `.cjs`, or
-- remove `"type": "module"` from `package.json` if the whole project is CommonJS.
+- remove `"type": "module"` from `package.json` if the whole project is CommonJS (no file may use `import`/`export` syntax then).
 
 Mixing is fine: `.cjs` files can sit in a `"type": "module"` package.
 

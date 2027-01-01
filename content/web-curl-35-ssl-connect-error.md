@@ -6,7 +6,7 @@ error_full: |
   curl: (35) schannel: next InitializeSecurityContext failed: Unknown error (0x80092012) - The revocation function was unable to check revocation for the certificate.
 cat: web
 description: "curl exit code 35 means the TLS handshake failed before any HTTP was exchanged. The detail after the code tells you why: a plain HTTP port, a proxy or firewall cutting the connection, TLS version mismatch, or Windows revocation checks."
-tldr: "Run `curl -v https://host/` and read the line after `(35)`. `wrong version number` = you're talking HTTPS to a plain-HTTP port (use `http://` or the right port). `SSL_ERROR_SYSCALL` / `unexpected eof` = the connection was cut (firewall, proxy, wrong SNI, server down); test with `openssl s_client -connect host:443 -servername host`. Windows schannel revocation errors: add `--ssl-no-revoke`. Old servers: try `--tlsv1.2`."
+tldr: "Run `curl -v https://host/` and read the line after `(35)`. `wrong version number` = you're talking HTTPS to a plain-HTTP port (use `http://` or the right port). `SSL_ERROR_SYSCALL` / `unexpected eof` = the connection was cut (firewall, proxy, wrong SNI, server down); test with `openssl s_client -connect host:443 -servername host`. Windows schannel revocation errors: add `--ssl-no-revoke`. Version problems: try `--tls-max 1.2`."
 keywords: curl 35 ssl connect error ssl_error_syscall wrong version number unexpected eof while reading schannel initializesecuritycontext 0x80092012 ssl-no-revoke tls handshake openssl s_client tlsv1.2 proxy
 related: [web-curl-60-ssl-certificate-problem, web-err-ssl-protocol-error, web-ssl-error-rx-record-too-long]
 ---
@@ -50,11 +50,13 @@ Compare from another network, and check with `openssl s_client` as above: if it 
 
 ## Cause 3: TLS version or cipher mismatch
 
-Very old servers only offer TLS 1.0/1.1, which modern OpenSSL builds refuse by default; very new client builds can also refuse weak ciphers. The verbose output shows the attempted version. Try pinning versions to narrow it down:
+Very old servers only offer TLS 1.0/1.1, which modern OpenSSL builds refuse by default; very new client builds can also refuse weak ciphers. The verbose output shows the attempted version. `--tlsv1.2` sets the *minimum* version and `--tls-max` the maximum, so narrow it down like this:
 
 ```bash
-curl -v --tlsv1.2 https://example.com/
-curl -v --tls-max 1.2 https://example.com/
+curl -v --tls-max 1.2 https://example.com/     # works? the server or a middlebox mishandles TLS 1.3
+curl -v --tlsv1.3 https://example.com/         # TLS 1.3 only
+# test only: allow TLS 1.0/1.1 on an OpenSSL 3 build
+curl -v --tlsv1.0 --ciphers DEFAULT@SECLEVEL=0 https://example.com/
 ```
 
 If only legacy TLS works, the real fix is upgrading the server's TLS configuration.
@@ -71,7 +73,7 @@ For git on Windows the equivalent setting is `git config --global http.schannelC
 
 ## Cause 5: client certificate required (mTLS)
 
-If the server demands a client certificate, the handshake fails without one. Provide it:
+If the server demands a client certificate, a TLS 1.2 handshake fails without one (`alert handshake failure`). With TLS 1.3 you usually get error 56 with `alert certificate required`, and nginx answers with an HTTP 400 page instead. Provide the certificate:
 
 ```bash
 curl --cert client.crt --key client.key https://api.example.com/

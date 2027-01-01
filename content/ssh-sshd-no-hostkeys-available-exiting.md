@@ -66,13 +66,14 @@ This happens after copying keys between machines or restoring from a backup that
 A custom `sshd_config` can name non-default paths:
 
 ```bash
-sudo sshd -T | grep -i hostkey
 grep -rn HostKey /etc/ssh/sshd_config /etc/ssh/sshd_config.d/ 2>/dev/null
+sudo sshd -t      # names each key file it can't load
 ```
 
-Either create the key at that path:
+(`sshd -T`, which normally prints the effective config, exits with the same error while no key can be loaded.) Either create the key at that path:
 
 ```bash
+sudo mkdir -p /etc/ssh/custom
 sudo ssh-keygen -t ed25519 -f /etc/ssh/custom/ssh_host_ed25519_key -N ""
 ```
 
@@ -95,4 +96,4 @@ Generating keys at build time means every container from that image shares the s
 
 ## After the fix
 
-Because the host keys changed, clients that connected before will see [REMOTE HOST IDENTIFICATION HAS CHANGED](/ssh/ssh-remote-host-identification-has-changed/). That is expected here; remove the old entry with `ssh-keygen -R hostname`.
+If you generated new keys, clients that connected before will see [REMOTE HOST IDENTIFICATION HAS CHANGED](/ssh/ssh-remote-host-identification-has-changed/). That is expected here; remove the old entry with `ssh-keygen -R hostname`.

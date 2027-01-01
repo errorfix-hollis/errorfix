@@ -14,14 +14,14 @@ related: [python-ssl-certificate-verify-failed, web-err-too-many-redirects, web-
 
 A TLS certificate is trusted only if the browser can build a chain from it, through any intermediate certificates, to a root CA in the OS/browser trust store. `ERR_CERT_AUTHORITY_INVALID` means that chain couldn't be built: the issuer is unknown, or the cert is self-signed. (Other errors cover other problems: `ERR_CERT_DATE_INVALID` for expired certs or a wrong clock, `ERR_CERT_COMMON_NAME_INVALID` for a hostname mismatch.)
 
-Click **Advanced** on the error page to see the certificate's issuer, or inspect from a terminal:
+Open the certificate viewer from the "Not secure" label in the address bar to see the certificate's issuer, or inspect from a terminal:
 
 ```bash
 openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null \
   | grep -E "^(depth|verify| [0-9] s:| *i:)|Verify return code"
 ```
 
-`Verify return code: 0 (ok)` means OpenSSL trusts it; `21 (unable to verify the first certificate)` usually means a missing intermediate, and `18`/`19` a self-signed cert.
+`Verify return code: 0 (ok)` means OpenSSL trusts it; `21 (unable to verify the first certificate)` usually means a missing intermediate, `20` or `19` a full chain from a CA that isn't trusted here, and `18` a self-signed cert.
 
 ## Cause 1: server doesn't send the intermediate certificate
 
@@ -48,7 +48,7 @@ Apache 2.4.8+ also reads the chain from the file in `SSLCertificateFile`.
 
 ## Cause 2: self-signed certificate on a server you control
 
-Self-signed certificates are never trusted by browsers. For a public site, get a free trusted certificate:
+Browsers don't trust self-signed certificates unless each user installs them by hand. For a public site, get a free trusted certificate:
 
 ```bash
 sudo apt install certbot python3-certbot-nginx
@@ -84,7 +84,7 @@ Never share mkcert's `rootCA-key.pem` — anyone with it can issue certificates 
 
 ## Cause 4: corporate proxy, VPN or antivirus
 
-TLS-inspecting proxies and antivirus "HTTPS scanning" re-sign every site with their own root CA. If that root isn't installed, *every* HTTPS site shows this error. Get the company root certificate from IT and install it in the OS trust store (Windows: *Trusted Root Certification Authorities*; macOS: Keychain Access → System, set to Always Trust; Linux: copy to `/usr/local/share/ca-certificates/` with a `.crt` extension and run `sudo update-ca-certificates`). For antivirus, disable HTTPS scanning to test.
+TLS-inspecting proxies and antivirus "HTTPS scanning" re-sign every site with their own root CA. If that root isn't installed, *every* HTTPS site shows this error. Get the company root certificate from IT and install it in the OS trust store (Windows: *Trusted Root Certification Authorities*; macOS: Keychain Access → System, set to Always Trust; Linux: copy to `/usr/local/share/ca-certificates/` with a `.crt` extension and run `sudo update-ca-certificates`; that covers command-line tools, but Chrome on Linux uses its own NSS database, so also import the root at `chrome://settings/certificates`). For antivirus, disable HTTPS scanning to test.
 
 If it happens on public Wi-Fi on well-known sites, don't click through — something may really be intercepting your traffic.
 

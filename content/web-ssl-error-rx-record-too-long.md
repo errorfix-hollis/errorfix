@@ -49,7 +49,7 @@ server {
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Every `server` block listening on 443 needs `ssl`; one block without it can make that port plain HTTP for the default server. Search with `sudo nginx -T | grep -n 'listen'`.
+The `ssl` flag applies to the whole address and port, so this happens when *no* block on that address has it. IPv4 and IPv6 are separate: with `listen 443 ssl;` but `listen [::]:443;`, only IPv6 visitors get the error. Search with `sudo nginx -T | grep -n 'listen'`.
 
 ## Cause 2: Apache without mod_ssl or the SSL vhost
 

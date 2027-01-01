@@ -6,20 +6,21 @@ error_full: |
       for x in total:
   TypeError: 'float' object is not iterable
 cat: python
-description: Python tried to loop over, unpack or call sum()/list()/max() on a single float. You meant to iterate over a list (or a range) but have one number.
+description: Python tried to loop over a single float, or to call sum()/list()/max() on it. You meant to iterate over a list (or a range) but have one number.
 tldr: "Loop over the collection, not the number: `for i in range(int(n))` or `for x in values`. For `sum(a, b)`/`max(x)` pass a list: `sum([a, b])`. Check `type(x)` — a pandas column with NaN or a function that returns a single float is a common source."
 keywords: python typeerror float object is not iterable for loop sum max min list unpack pandas nan apply range
 related: [python-typeerror-nonetype-object-is-not-iterable, python-typeerror-float-object-cannot-be-interpreted-as-an-integer, python-valueerror-too-many-values-to-unpack]
 ---
 ## What it means
 
-Iterating means asking an object for its items one by one. Lists, tuples, strings, dicts, sets, ranges and generators can do that; a `float` is a single number and can't. Anything that iterates implicitly raises this error when given a float:
+Iterating means asking an object for its items one by one. Lists, tuples, strings, dicts, sets, ranges and generators can do that; a `float` is a single number and can't. Anything that iterates raises this error when given a float:
 
 - `for x in value:`
-- `a, b = value` (unpacking)
 - `list(value)`, `tuple(value)`, `set(value)`
 - `sum(value)`, `max(value)`, `min(value)`, `sorted(value)`
-- `x in value`, `"".join(value)`, `zip(value, ...)`
+- `zip(value, ...)`, `enumerate(value)`, `items.extend(value)`
+
+A few operations have the same cause but their own wording: `a, b = value` says `cannot unpack non-iterable float object`, `"".join(value)` says `can only join an iterable`, and `x in value` says `argument of type 'float' is not iterable` (`is not a container or iterable` in Python 3.14).
 
 ## Cause 1: looping over a number instead of a range
 
@@ -72,6 +73,7 @@ Same thing when a function sometimes returns a list and sometimes a single float
 
 ```python
 lat, lon = get_location()   # returns 52.37 instead of (52.37, 4.89)
+# TypeError: cannot unpack non-iterable float object
 ```
 
 Fix the function to return a tuple, or check what it actually returns with `print(repr(get_location()))`.
@@ -81,18 +83,18 @@ Fix the function to return a tuple, or check what it actually returns with `prin
 Missing values in pandas are `float('nan')`. If a column holds lists or strings and some rows are missing, an `apply` that iterates over each cell blows up on the NaN rows:
 
 ```python
-df["tags"].apply(lambda tags: ", ".join(tags))   # TypeError on NaN rows
+df["tags"].apply(lambda tags: [t.lower() for t in tags])   # TypeError on NaN rows
 ```
 
 Handle the missing case:
 
 ```python
-df["tags"].apply(lambda t: ", ".join(t) if isinstance(t, list) else "")
-# or drop / fill first
+df["tags"].apply(lambda tags: [t.lower() for t in tags] if isinstance(tags, list) else [])
+# or fill first
 df["tags"] = df["tags"].apply(lambda t: t if isinstance(t, list) else [])
 ```
 
-Also watch for `for x in df["price"].sum():` — `.sum()` returns a single float.
+Also watch for `for x in df["price"].sum():` — `.sum()` returns a single number (the message then says `'numpy.float64' object is not iterable`).
 
 ## Cause 6: wrong JSON shape
 

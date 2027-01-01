@@ -25,7 +25,7 @@ FROM information_schema.tables
 WHERE table_name ILIKE 'users';
 ```
 
-In psql, `\dt *.*` lists tables in all schemas.
+In psql, `\dt *.*` lists tables in all schemas. `information_schema.tables` only shows tables you have privileges on, so if the two disagree, see Cause 6.
 
 ## Cause 1: case sensitivity (quoted identifiers)
 
@@ -54,7 +54,7 @@ SET search_path TO app, public;          -- this session only
 ALTER ROLE myuser SET search_path TO app, public;   -- persistent for the role
 ```
 
-In connection strings you can set it with `options=-csearch_path=app,public`.
+In key/value connection strings you can set it with `options=-csearch_path=app,public`; in a `postgresql://` URL the second `=` must be encoded: `?options=-csearch_path%3Dapp,public`.
 
 ## Cause 3: connected to the wrong database
 
@@ -85,13 +85,14 @@ If the `CREATE TABLE` ran inside a transaction that was rolled back, or not yet 
 
 ## Cause 6: missing schema permission
 
-If you lack `USAGE` on the schema, Postgres reports `permission denied for schema` in most cases, but it's worth checking privileges when the table is visible to one role and not another:
+If you lack `USAGE` on a schema, Postgres silently skips it in the `search_path`, so the unqualified name gives `relation "users" does not exist`. Only the qualified name (`app.users`) reports `permission denied for schema app`. Check this when the table is visible to one role and not another:
 
 ```sql
 GRANT USAGE ON SCHEMA app TO myuser;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA app TO myuser;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA app TO myuser;   -- for inserts into serial columns
 ```
 
 ## Sequences
 
-`relation "users_id_seq" does not exist` is the same error for a sequence — often from copying a schema dump without its sequences, or a renamed table whose sequence kept the old name. Check with `\ds`.
+`relation "users_id_seq" does not exist` is the same error for a sequence — often from copying a schema dump without its sequences, or a renamed table whose sequence kept the old name. Check with `\ds *.*`.

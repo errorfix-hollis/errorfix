@@ -8,8 +8,8 @@ error_full: |
   The server might not be sending the appropriate intermediate certificates.
   Error code: SEC_ERROR_UNKNOWN_ISSUER
 cat: web
-description: "Firefox can't build a trust chain from the site's certificate to a trusted root CA. On your own server it's usually a missing intermediate certificate; as a visitor it's usually antivirus HTTPS scanning, a corporate proxy or a self-signed/local CA that Firefox doesn't trust."
-tldr: "Site owners: serve the full chain (nginx `ssl_certificate /etc/letsencrypt/live/site/fullchain.pem;`, not cert.pem) and test with `openssl s_client -connect site:443 -servername site`. Visitors: if it happens on every HTTPS site, disable your antivirus' HTTPS/SSL scanning or set `security.enterprise_roots.enabled` to true in about:config so Firefox trusts the Windows/macOS store. For a local dev CA, import it in Settings → Certificates → Authorities or use `mkcert -install`."
+description: "Firefox can't build a trust chain from the site's certificate to a trusted root CA. On your own server it's usually a missing intermediate certificate; as a visitor it's usually antivirus HTTPS scanning, a corporate proxy or a local CA that Firefox doesn't trust."
+tldr: "Site owners: serve the full chain (nginx `ssl_certificate /etc/letsencrypt/live/site/fullchain.pem;`, not cert.pem) and test with `openssl s_client -connect site:443 -servername site`. Visitors: if it happens on every HTTPS site, disable your antivirus' HTTPS/SSL scanning or check that `security.enterprise_roots.enabled` is true in about:config (the default since Firefox 120) so Firefox trusts the Windows/macOS store. For a local dev CA, import it in Settings → Certificates → Authorities or use `mkcert -install`."
 keywords: firefox sec_error_unknown_issuer potential security risk ahead issuer certificate is unknown intermediate certificate fullchain.pem antivirus https scanning security.enterprise_roots.enabled mkcert self-signed corporate proxy
 related: [web-net-err-cert-authority-invalid, web-curl-60-ssl-certificate-problem, web-err-cert-common-name-invalid]
 ---
@@ -29,7 +29,7 @@ The server sends only the leaf certificate. Check:
 openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | grep -E '^ [0-9] s:|^ +i:|Verify return'
 ```
 
-If you see only `0 s:` and `verify error:num=20:unable to get local issuer certificate`, the chain is incomplete.
+If you see only `0 s:` and `Verify return code: 21 (unable to verify the first certificate)`, the chain is incomplete.
 
 **nginx** (Let's Encrypt/certbot):
 
@@ -48,9 +48,9 @@ cat example.com.crt intermediate.crt > fullchain.crt
 
 Reload (`sudo nginx -t && sudo systemctl reload nginx`) and re-test, or use an online SSL checker.
 
-## Cause 2 (site owner): self-signed or private CA
+## Cause 2 (site owner): private CA or self-signed certificate
 
-Public visitors will always get this error. Use a public CA such as Let's Encrypt:
+Public visitors will always get an error: this one for a private CA, or `MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT` for a certificate that is its own issuer. Use a public CA such as Let's Encrypt:
 
 ```bash
 sudo certbot --nginx -d example.com -d www.example.com
@@ -61,7 +61,7 @@ sudo certbot --nginx -d example.com -d www.example.com
 If **every** site fails, and the certificate viewer (click *Advanced → View Certificate*) shows an issuer like Avast, Kaspersky, ESET, Bitdefender, or your company's proxy, that software is re-signing traffic with its own root.
 
 - Turn off "HTTPS scanning" / "SSL scanning" / "Web Shield" in the antivirus, or
-- Let Firefox trust roots from the OS store: open `about:config`, set `security.enterprise_roots.enabled` to `true`, restart Firefox.
+- Let Firefox trust roots added to the Windows or macOS store: open `about:config`, make sure `security.enterprise_roots.enabled` is `true` (the default since Firefox 120), restart Firefox. On Linux, import the root CA into Firefox instead (see Cause 4).
 
 On company laptops the proxy CA is normally installed by IT; the enterprise roots setting makes Firefox use it.
 
@@ -76,9 +76,9 @@ mkcert -install
 mkcert localhost 127.0.0.1
 ```
 
-## Cause 5: wrong system clock
+## Not the cause: the system clock
 
-A clock far in the past/future can make valid intermediates look invalid. Fix the date and time (enable automatic time sync), then reload.
+A wrong clock normally gives a different code, such as `SEC_ERROR_EXPIRED_CERTIFICATE` or `MOZILLA_PKIX_ERROR_NOT_YET_VALID_CERTIFICATE`. If you see one of those, fix the date and time first.
 
 ## Should I click "Accept the Risk"?
 

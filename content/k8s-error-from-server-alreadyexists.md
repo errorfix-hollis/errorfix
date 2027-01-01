@@ -5,7 +5,7 @@ error_full: |
   Error from server (AlreadyExists): namespaces "dev" already exists
 cat: kubernetes
 description: "`kubectl create` only creates new objects, and an object with the same kind, name and namespace already exists in the cluster."
-tldr: "Use `kubectl apply -f deploy.yaml` to create-or-update instead of `kubectl create`. For imperative commands, pipe a dry run into apply: `kubectl create namespace dev --dry-run=client -o yaml | kubectl apply -f -`. To start over, `kubectl delete -f deploy.yaml` first."
+tldr: "Use `kubectl apply -f deploy.yaml` to create-or-update instead of `kubectl create`. For imperative commands, pipe a dry run into apply: `kubectl create namespace dev --dry-run=client -o yaml | kubectl apply -f -`. To start over, `kubectl delete -f deploy.yaml` first (this is destructive if the file contains a Namespace or PersistentVolumeClaim)."
 keywords: kubernetes kubectl error from server alreadyexists error when creating already exists kubectl create vs apply dry-run=client namespace secret configmap replace last-applied-configuration helm resource already exists
 related: [k8s-field-is-immutable, k8s-helm-cannot-re-use-a-name-that-is-still-in-use, k8s-error-from-server-notfound]
 ---
@@ -56,7 +56,7 @@ To overwrite the object completely with the file:
 kubectl replace -f deploy.yaml
 ```
 
-To delete it and create it fresh (causes downtime for workloads):
+To delete it and create it fresh (causes downtime for workloads; deleting a Namespace removes everything in it, and deleting a PersistentVolumeClaim can delete its data):
 
 ```bash
 kubectl delete -f deploy.yaml
@@ -94,5 +94,7 @@ Helm reports an existing object it doesn't own as `Unable to continue with insta
 kubectl label deployment web app.kubernetes.io/managed-by=Helm
 kubectl annotate deployment web meta.helm.sh/release-name=myrelease meta.helm.sh/release-namespace=default
 ```
+
+Adoption still fails with `field is immutable` if the chart uses a different `spec.selector` than the existing Deployment; then you have to delete it.
 
 Validate manifests before applying with the [YAML validator](/tools/yaml-validator/).

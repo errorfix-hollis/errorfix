@@ -89,6 +89,8 @@ let s = String::from("hi");
 let r: &'static str = &s;     // E0597: s doesn't live forever
 ```
 
+A closure that borrows a local directly (`std::thread::spawn(|| println!("{s}"))`) gives `E0373: closure may outlive the current function` instead; the fix is the same.
+
 ## Fix 3
 
 Give them owned data, moved in:

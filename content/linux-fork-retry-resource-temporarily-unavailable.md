@@ -44,6 +44,8 @@ pkill -u "$USER" -f myscript.sh
 kill -9 <pid>
 ```
 
+`kill` is a shell builtin and works even when nothing can be started. `pkill` needs a new process; if it fails with the same error, run it as `exec pkill ...` (this replaces your shell, so the session closes afterwards).
+
 Zombies (`Z` state in `ps`) can't be killed directly; kill or restart their parent. Then fix the code: use a thread pool or bounded worker count.
 
 ## Cause 2: the per-user nproc limit is too low

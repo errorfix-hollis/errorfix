@@ -18,8 +18,10 @@ Python raises `ZeroDivisionError` whenever you divide or take a modulo by zero:
 10 / 0      # ZeroDivisionError: division by zero
 10.0 / 0.0  # ZeroDivisionError: float division by zero
 10 // 0     # ZeroDivisionError: integer division or modulo by zero
-10 % 0      # same
+10 % 0      # ZeroDivisionError: integer modulo by zero
 ```
+
+Python 3.14 uses the plain `division by zero` text for all of these.
 
 The real question is *why* the divisor is zero. The traceback shows the line; print the divisor just before it.
 
@@ -101,8 +103,8 @@ In pandas:
 df["ratio"] = (df["a"] / df["b"]).replace([np.inf, -np.inf], np.nan)
 ```
 
-A NumPy scalar like `np.float64(1) / 0` also returns `inf` with a warning instead of raising, which can be surprising when values come from a DataFrame.
+A NumPy scalar like `np.float64(1) / 0` also returns `inf` with a warning instead of raising, which can be surprising when values come from a DataFrame. Columns with `object` dtype hold plain Python numbers, so dividing those does raise `ZeroDivisionError`.
 
 ## Decimal
 
-`decimal.Decimal(1) / 0` raises `decimal.DivisionByZero` (a subclass of `ZeroDivisionError`), so the same `except` works.
+`decimal.Decimal(1) / 0` raises `decimal.DivisionByZero` (a subclass of `ZeroDivisionError`), so the same `except` works. The exception is `Decimal(0) / 0`, which raises `decimal.InvalidOperation` and has to be caught separately.

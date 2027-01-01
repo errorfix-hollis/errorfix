@@ -51,13 +51,11 @@ The snap package runs Docker under strict confinement with its own AppArmor prof
 snap list docker
 ```
 
-If it's installed, consider switching to the packages from Docker's official apt repository (see Docker's "Install Docker Engine on Ubuntu" docs). Remove the snap first so two daemons don't fight over the socket:
+If it's installed, consider switching to the packages from Docker's official apt repository (see Docker's "Install Docker Engine on Ubuntu" docs). Removing the snap deletes the images, containers and volumes stored inside it, so export anything you need **before** this step. Then remove it before installing the apt packages, so two daemons don't fight over the socket:
 
 ```bash
 sudo snap remove docker
 ```
-
-Removing the snap deletes the images and containers stored inside it, so export anything you need first.
 
 ## Fix 4: the container runs with a custom profile
 

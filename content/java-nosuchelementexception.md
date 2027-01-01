@@ -14,14 +14,14 @@ related: [java-inputmismatchexception, java-nullpointerexception, java-concurren
 ---
 ## What it means
 
-`NoSuchElementException` is thrown by "give me the next one" methods when there is no next one. The top frame of the stack trace tells you which API:
+`NoSuchElementException` is thrown by "give me the next one" methods when there is no next one. The top frames of the stack trace tell you which API:
 
-| Top frame | Message | Section |
+| Near the top | Message | Section |
 |---|---|---|
 | `Scanner.next/nextInt/nextLine` | *(none)* or `No line found` | Cause 1-2 |
 | `Iterator.next`, `ArrayList$Itr.next` | *(none)* | Cause 3 |
 | `Optional.get` / `orElseThrow()` | `No value present` | Cause 4 |
-| `LinkedList.getFirst`, `ArrayDeque.removeFirst`, `TreeSet.first` | *(none)* | Cause 5 |
+| `LinkedList.getFirst`, `ArrayDeque.removeFirst`, `TreeMap.key` (from `TreeSet.first`) | *(none)* | Cause 5 |
 
 ## Cause 1: Scanner reached end of input
 
@@ -111,6 +111,6 @@ Streams: `list.stream().filter(...).findFirst().get()` and `stream.max(...).get(
 
 ## Quick checklist
 
-1. Read the top stack frame to see which API threw.
+1. Read the top stack frames to see which API threw.
 2. Add a `hasNext*()` / `isPresent()` / `isEmpty()` check before the call.
 3. For Scanner on `System.in`: one instance, never closed mid-program.

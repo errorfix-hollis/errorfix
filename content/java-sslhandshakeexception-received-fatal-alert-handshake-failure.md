@@ -7,13 +7,13 @@ error_full: |
   	at java.base/sun.security.ssl.TransportContext.fatal(TransportContext.java:365)
 cat: java
 description: "The server rejected the TLS handshake: no shared protocol or cipher suite, a client certificate is required, or SNI is missing. Turn on handshake debugging to see which, then fix the JVM or server config."
-tldr: "Run with `-Djavax.net.debug=ssl:handshake` to see what failed. Usual fixes: upgrade the JDK (old Java 8 builds lack TLS 1.3 / modern ciphers), allow the protocol with `-Djdk.tls.client.protocols=TLSv1.2,TLSv1.3`, provide the client certificate keystore for mutual TLS, or check `jdk.tls.disabledAlgorithms` in `java.security`."
+tldr: "Run with `-Djavax.net.debug=ssl:handshake` to see what failed. Usual fixes: upgrade the JDK (old Java 8 builds lack TLS 1.3 / modern ciphers), allow the protocol with `-Djdk.tls.client.protocols=TLSv1.2`, provide the client certificate keystore for mutual TLS, or check `jdk.tls.disabledAlgorithms` in `java.security`."
 keywords: java javax.net.ssl.sslhandshakeexception received fatal alert handshake_failure tls cipher suites protocol version client certificate mutual tls sni java 8 javax.net.debug jdk.tls.client.protocols
 related: [java-pkix-path-building-failed, java-socketexception-connection-reset, web-err-ssl-version-or-cipher-mismatch]
 ---
 ## What it means
 
-During the TLS handshake the *server* sent a `handshake_failure` alert and closed the connection. Unlike `PKIX path building failed` (the client didn't trust the server's certificate), this means the server couldn't agree on terms with your Java client.
+During the TLS handshake the *server* sent a `handshake_failure` alert and closed the connection. Unlike `PKIX path building failed` (the client didn't trust the server's certificate), this means the server couldn't agree on terms with your Java client. Newer JDKs print the alert name twice: `(handshake_failure) Received fatal alert: handshake_failure`.
 
 First see what's going on. Run the app with:
 
@@ -45,13 +45,15 @@ If the JVM supports the protocol but doesn't enable it by default, set it explic
 java -Djdk.tls.client.protocols=TLSv1.2,TLSv1.3 -jar app.jar
 ```
 
+Leave out `TLSv1.3` on old builds that don't support it, because an unknown name makes every TLS connection fail. A pure version mismatch often shows up as `Received fatal alert: protocol_version` instead.
+
 For `HttpsURLConnection` the property `https.protocols` is also honored.
 
 The opposite also happens: a legacy server that only speaks TLS 1.0/1.1 or old ciphers, which modern JDKs disable in `jdk.tls.disabledAlgorithms` (in `$JAVA_HOME/conf/security/java.security`, or `jre/lib/security/java.security` on Java 8). The right fix is upgrading the server. Re-enabling weak protocols in `java.security` works but weakens security.
 
 ## Cause 2: the server requires a client certificate (mutual TLS)
 
-If the debug output shows the server requested a certificate and Java sent none, you need a keystore with your client certificate and private key:
+If the debug output shows the server requested a certificate and Java sent none, you need a keystore with your client certificate and private key (with TLS 1.3 the alert is usually `certificate_required`):
 
 ```bash
 java -Djavax.net.ssl.keyStore=/path/client.p12 \

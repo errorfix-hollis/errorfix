@@ -29,7 +29,7 @@ python -m pip install "transformers[torch]"
 python -m pip install transformers torch
 ```
 
-Without a backend the import succeeds, but loading a model prints `None of PyTorch, TensorFlow >= 2.0, or Flax have been found`.
+Without a backend the import succeeds, but loading a model fails with `AutoModelForCausalLM requires PyTorch ... but PyTorch was not found`. Transformers 4.x printed `None of PyTorch, TensorFlow >= 2.0, or Flax have been found` on import; version 5 says `PyTorch was not found`.
 
 ## Cause 2: installed into a different Python
 

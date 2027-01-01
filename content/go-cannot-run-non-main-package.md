@@ -7,7 +7,7 @@ error_full: |
   package example.com/myapp/internal/db is not a main package
   go run: cannot run non-main package
 cat: go
-description: "`go run` needs a package named `main` with a `func main()`. You pointed them at a library package (or a file with another package clause). Point at the main package or rename it."
+description: "`go run` needs a package named `main` with a `func main()`. You pointed it at a library package (or a file with another package clause). Point at the main package or rename it."
 tldr: "Make the program's entry file start with `package main` and define `func main()`. Run the main package, not a library: `go run ./cmd/myapp` or `go run .` from the folder that has `package main`. Library packages are tested with `go test ./...`, not run."
 keywords: go run package command-line-arguments is not a main package cannot run non-main package func main cmd directory go build library package main go install
 related: [go-cannot-find-main-module, go-undefined, go-build-constraints-exclude-all-go-files]
@@ -18,7 +18,7 @@ Only a package declared as `package main` produces an executable, and it must co
 
 - `package command-line-arguments is not a main package`: you listed `.go` files directly (`go run x.go`) and they declare some other package. `command-line-arguments` is the name Go gives to a package made from a list of files.
 - `package example.com/myapp/foo is not a main package`: you ran a directory or import path whose package is not `main`.
-- `go run: cannot run non-main package`: the wording used by older Go versions for the same problem.
+- `go run: cannot run non-main package`: the wording used by Go 1.16 and older for the same problem.
 
 Check the package clause:
 

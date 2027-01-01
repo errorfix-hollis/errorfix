@@ -60,7 +60,9 @@ location / {
 }
 ```
 
-Then, in the app:
+If TLS already ends at a load balancer or CDN in front of nginx, `$scheme` is `http` there; pass the incoming header on with `proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;` instead.
+
+Then, in the app (only trust these headers if your proxy always sets them, because clients can send them too):
 
 - **Express:** `app.set('trust proxy', 1);`
 - **Django:** `SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')`
@@ -72,9 +74,10 @@ Trailing-slash redirects are a classic case: `/api/items` → `301 http://exampl
 
 ## Fix 4: CMS with an http:// site URL (WordPress)
 
-If the site was moved to HTTPS, the stored site URL and old post content still contain `http://`. Set both **WordPress Address** and **Site Address** to `https://` in *Settings → General*, then replace old URLs in the database, e.g. with WP-CLI:
+If the site was moved to HTTPS, the stored site URL and old post content still contain `http://`. Set both **WordPress Address** and **Site Address** to `https://` in *Settings → General*, then replace old URLs in the database, e.g. with WP-CLI (back up first, the second command rewrites the database):
 
 ```bash
+wp db export backup.sql
 wp search-replace 'http://example.com' 'https://example.com' --skip-columns=guid --dry-run
 wp search-replace 'http://example.com' 'https://example.com' --skip-columns=guid
 ```

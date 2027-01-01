@@ -12,7 +12,7 @@ related: [web-err-ssl-protocol-error, web-err-cert-common-name-invalid, web-ngin
 ---
 ## What it means
 
-During the TLS handshake the browser sends the protocol versions and cipher suites it accepts; the server must pick one it also supports. Chrome and Edge show `ERR_SSL_VERSION_OR_CIPHER_MISMATCH` ("uses an unsupported protocol") when there is no overlap, or when the server aborts the handshake in a way that looks like it. Modern browsers no longer accept TLS 1.0 and 1.1 at all, so a server stuck on those fails here. Firefox shows a similar error as `SSL_ERROR_NO_CYPHER_OVERLAP`.
+During the TLS handshake the browser sends the protocol versions and cipher suites it accepts; the server must pick one it also supports. Chrome and Edge show `ERR_SSL_VERSION_OR_CIPHER_MISMATCH` ("uses an unsupported protocol") when there is no overlap, or when the server aborts the handshake in a way that looks like it. Modern browsers no longer accept TLS 1.0 and 1.1 at all, so a server stuck on those fails here. Firefox shows similar errors as `SSL_ERROR_NO_CYPHER_OVERLAP` or `SSL_ERROR_UNSUPPORTED_VERSION`.
 
 ## Diagnose from the command line
 
@@ -20,7 +20,7 @@ During the TLS handshake the browser sends the protocol versions and cipher suit
 openssl s_client -connect example.com:443 -servername example.com </dev/null
 ```
 
-Look at the `Protocol` and `Cipher` lines, and whether a certificate chain is printed. To test specific versions:
+Look at the line with the protocol and cipher (`New, TLSv1.3, Cipher is ...`; `Cipher is (NONE)` means no agreement), and whether a certificate chain is printed. To test specific versions:
 
 ```bash
 openssl s_client -connect example.com:443 -servername example.com -tls1_2 </dev/null
@@ -54,7 +54,7 @@ Very old server software (OpenSSL 0.9.8/1.0.0, old Java, old IIS) may not suppor
 
 ## Cause 2: no certificate for this hostname
 
-If the server has no certificate (or no matching virtual host) for the name you requested, it may have nothing to negotiate with and the browser reports this error. Check that a `server` block with `listen 443 ssl`, the right `server_name` and `ssl_certificate` / `ssl_certificate_key` exists for this hostname. The `-servername` option in the openssl test above exercises SNI the same way the browser does.
+If the server has no certificate (or no matching virtual host) for the name you requested, it may have nothing to negotiate with and the browser reports this error. Check that a `server` block with `listen 443 ssl`, the right `server_name` and `ssl_certificate` / `ssl_certificate_key` exists for this hostname. (If nginx has another HTTPS site on the same address, it answers with that site's certificate and the browser shows `ERR_CERT_COMMON_NAME_INVALID` instead.) The `-servername` option in the openssl test above exercises SNI the same way the browser does.
 
 ## Cause 3: Cloudflare or another CDN hasn't issued the edge certificate
 
@@ -66,4 +66,4 @@ Antivirus "HTTPS scanning", corporate TLS-inspection proxies and old VPN clients
 
 ## Cause 5: wrong port or a non-TLS service
 
-Connecting with `https://` to a port that serves something unusual can produce this or [ERR_SSL_PROTOCOL_ERROR](/web/web-err-ssl-protocol-error/). Make sure 443 (or your custom port) is actually the TLS listener.
+Connecting with `https://` to a port that doesn't speak TLS usually gives [ERR_SSL_PROTOCOL_ERROR](/web/web-err-ssl-protocol-error/) instead. Make sure 443 (or your custom port) is actually the TLS listener.

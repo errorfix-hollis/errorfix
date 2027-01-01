@@ -6,14 +6,14 @@ error_full: |
       import six
   ModuleNotFoundError: No module named 'six'
 cat: python
-description: "The `six` Python 2/3 compatibility library is not installed in the interpreter that is running your code. Newer Python and pip setups no longer pull it in automatically, so old packages that import it break."
-tldr: "Install it into the same interpreter: `python -m pip install six` (inside your venv). On Debian/Ubuntu system Python use `sudo apt install python3-six`. If the import is `six.moves` inside an old package, upgrade that package instead: `python -m pip install -U <package>`."
+description: "The `six` Python 2/3 compatibility library is not installed in the interpreter that is running your code. Old packages sometimes import it without declaring it as a dependency, so they break in a fresh environment."
+tldr: "Install it into the same interpreter: `python -m pip install six` (inside your venv). On Debian/Ubuntu system Python use `sudo apt install python3-six`. If only `six.moves` is missing, your `six` is too old for Python 3.12+: `python -m pip install -U six`. If a package bundles its own old copy (`somepkg.vendor.six.moves`), upgrade that package."
 keywords: python modulenotfounderror no module named six six.moves pip install six python3-six venv python 3.12 compatibility library
 related: [python-modulenotfounderror-no-module-named, python-externally-managed-environment, python-no-module-named-pip]
 ---
 ## What it means
 
-`six` is a small library that let code run on both Python 2 and Python 3. Many older packages still `import six`, but don't always declare it as a dependency, because for years it was installed as a side effect of something else (old `pip`, `setuptools` vendoring, OS packages). On a fresh environment it isn't there, and the import fails.
+`six` is a small library that let code run on both Python 2 and Python 3. Many older packages still `import six`, but don't always declare it as a dependency, because for years it was installed as a side effect of something else (another dependency or an OS package). On a fresh environment it isn't there, and the import fails.
 
 The traceback tells you *who* imports it. Look at the file path in the last frame: is it your own code, or a third-party package?
 
@@ -62,13 +62,13 @@ If the package is abandoned, install `six` yourself and add it to your `requirem
 
 ## Cause 4: `No module named 'six.moves'`
 
-The `six.moves` submodule is built lazily by `six` itself. If you see this, either `six` is missing, very old, or a local file named `six.py` shadows the real library. Check:
+The `six.moves` submodule is built lazily by `six` itself. If you see this, either `six` is older than 1.16 on Python 3.12 or newer, or a local file named `six.py` shadows the real library (the message then adds `'six' is not a package`). Check:
 
 ```bash
-python -c "import six; print(six.__file__)"
+python -c "import six; print(six.__version__, six.__file__)"
 ```
 
-If that points to a file in your project, rename it. Then reinstall: `python -m pip install -U --force-reinstall six`.
+If that fails or points to a file in your project, rename the file. Otherwise upgrade: `python -m pip install -U six`. If the message names a bundled copy, such as `No module named 'somepkg.vendor.six.moves'`, upgrade that package instead.
 
 ## Cause 5: your own code still uses six
 

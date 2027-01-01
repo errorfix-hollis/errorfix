@@ -20,7 +20,7 @@ go 1.23.0
 toolchain go1.23.4
 ```
 
-If your installed toolchain is older, Go 1.21+ will by default download the required toolchain automatically (`GOTOOLCHAIN=auto`). You see this error when that switching is disabled (`GOTOOLCHAIN=local`) — common in Linux distro packages, some Docker images and corporate setups.
+If your installed toolchain is older, Go 1.21+ will by default download the required toolchain automatically (`GOTOOLCHAIN=auto`). You see this error when that switching is disabled (`GOTOOLCHAIN=local`) — the official `golang` Docker images and recent versions of `actions/setup-go` set it, and some Linux distro packages and corporate setups do too.
 
 The second form (`github.com/example/lib@v1.4.0 requires go >= 1.22`) means a **dependency** needs the newer Go, so lowering your own `go` line won't help.
 
@@ -57,7 +57,7 @@ Or install a side-by-side version with the existing toolchain:
 
 ```bash
 go install golang.org/dl/go1.23.4@latest
-go1.23.4 download
+go1.23.4 download      # needs $(go env GOPATH)/bin on your PATH
 go1.23.4 build ./...
 ```
 
@@ -72,21 +72,21 @@ FROM golang:1.23 AS build      # match or exceed go.mod
 GitHub Actions — read the version from go.mod so they never drift:
 
 ```yaml
-- uses: actions/setup-go@v5
+- uses: actions/setup-go@v7
   with:
     go-version-file: go.mod
 ```
 
 ## Fix 4: the dependency upgrade was unintended
 
-If `go get -u` raised the `go` line (Go bumps it when a dependency requires it), you can pin the dependency to an older version that supports your Go:
+If `go get -u` raised the `go` line (Go bumps it when a dependency requires it), you can pin the dependency to an older version that supports your Go. Lower the `go` line in the same step: downgrading a dependency doesn't lower it, and `go get` refuses to run while `go.mod` asks for a newer Go than you have:
 
 ```bash
-go get github.com/example/lib@v1.3.2
+go mod edit -go=1.21 -toolchain=none -require=github.com/example/lib@v1.3.2
 go mod tidy
 ```
 
-Then check the result with `go mod graph | grep example/lib`. Only lower the `go` directive by hand (`go mod edit -go=1.21`) if nothing in the module graph needs more — `go mod tidy` will tell you if it does.
+Then check the result with `go mod graph | grep example/lib`. If something in the module graph still needs more, `go mod tidy` fails with the same `requires go >=` error and names the module (with a newer Go, it raises the `go` line again instead).
 
 ## Related: `invalid go version '1.21.0': must match format 1.23`
 

@@ -16,14 +16,14 @@ The write failed with `EROFS`: the filesystem itself is read-only, regardless of
 
 ```bash
 findmnt --target /path/you/tried
-mount | grep ' ro[ ,]'
+mount | grep '[(,]ro[,)]'
 ```
 
 The cause decides the fix. **Don't** just remount read-write before checking the kernel log.
 
 ## Cause 1: the kernel remounted it after disk errors
 
-ext4 is usually mounted with `errors=remount-ro`: on a detected corruption or I/O error, the kernel flips it to read-only to prevent damage. Check:
+Debian and Ubuntu mount an ext4 root filesystem with `errors=remount-ro`: when the filesystem detects corruption or an I/O error, the kernel flips it to read-only to prevent damage. Other ext4 filesystems can end up read-only too, when the journal is aborted. Check:
 
 ```bash
 sudo dmesg -T | grep -iE 'remount|EXT4-fs error|I/O error|xfs|btrfs'
@@ -60,10 +60,10 @@ Then fix `/etc/fstab` if it's set to `ro` there.
 
 ## Cause 3: NTFS / USB drives
 
-- **Windows Fast Startup / hibernation:** Linux mounts the NTFS partition read-only because Windows left it "dirty". Fully shut down Windows (disable Fast Startup), or run `chkdsk /f` there. `ntfsfix /dev/sdX1` clears the flag as a last resort.
+- **Windows Fast Startup / hibernation:** Linux mounts the NTFS partition read-only because Windows left it "dirty". Fully shut down Windows (disable Fast Startup), or run `chkdsk /f` there. As a last resort, `sudo ntfsfix -d /dev/sdX1` (unmounted) clears the dirty flag; don't use it on a hibernated Windows, where unsaved changes can be lost.
 - **Write-protect switch** on SD cards/USB adapters.
 - **ISO9660 / squashfs** (CD images, snaps under `/snap`) are always read-only by design.
-- **exFAT/FAT errors:** `sudo fsck.vfat -a /dev/sdX1` or `sudo fsck.exfat /dev/sdX1`.
+- **exFAT/FAT errors:** unmount first, then `sudo fsck.vfat -a /dev/sdX1` or `sudo fsck.exfat /dev/sdX1`.
 
 ## Cause 4: containers
 

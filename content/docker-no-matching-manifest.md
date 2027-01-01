@@ -43,6 +43,8 @@ On Linux, install emulators first:
 docker run --privileged --rm tonistiigi/binfmt --install all
 ```
 
+The registration lives in the kernel, so repeat it after a reboot.
+
 Emulation works but is slower.
 
 ## Fix 2: use an image that supports your architecture

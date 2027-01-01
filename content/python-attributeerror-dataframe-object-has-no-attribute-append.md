@@ -23,7 +23,7 @@ python -c "import pandas; print(pandas.__version__)"
 
 `append` was removed partly because it was slow: each call copies the whole DataFrame, so appending in a loop is quadratic. The replacements below are both correct and faster.
 
-The `Did you mean: '_append'?` hint points to a private method — it may change or disappear, so don't rely on it.
+The `Did you mean: '_append'?` hint in pandas 2.x points to a private method. It is gone in pandas 3, so don't rely on it.
 
 ## Fix 1: pd.concat for joining DataFrames
 
@@ -76,7 +76,7 @@ This modifies `df` in place. It only works as "append" when the index is `0..n-1
 
 ## Watch out for dtypes and empty frames
 
-- Concatenating with an empty or all-NA DataFrame raised a `FutureWarning` in pandas 2.1+ about dtype determination. Start with a list (Fix 2) instead of an empty DataFrame to avoid it.
+- Concatenating with an empty or all-NA DataFrame raises a `FutureWarning` about dtype determination in pandas 2.1 to 2.x. In pandas 3 the dtype of the empty frame counts, so your columns can silently become `object`. Start with a list (Fix 2) instead of an empty DataFrame to avoid it.
 - Columns missing from one side become `NaN`, which can turn integer columns into floats. Use `astype` afterwards or the nullable `Int64` dtype.
 
 ## Pinning an old pandas (temporary)

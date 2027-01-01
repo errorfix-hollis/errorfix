@@ -13,7 +13,7 @@ related: [python-keyerror, python-typeerror-nonetype-object-is-not-subscriptable
 ---
 ## What it means
 
-Strings can only be indexed by integers (`s[0]`) or slices (`s[1:4]`). When you write `x["name"]` and `x` turns out to be a `str`, Python raises this error. Python 3.11+ phrases it as `string indices must be integers, not 'str'`.
+Strings can only be indexed by integers (`s[0]`) or slices (`s[1:4]`). When you write `x["name"]` and `x` turns out to be a `str`, Python raises this error. Python 3.11+ adds the type you used: `string indices must be integers, not 'str'`.
 
 The fix is almost never in the line that fails — it's in wherever `x` became a string. Print it first:
 
@@ -80,8 +80,8 @@ for item in data["results"]:
 
 ```python
 s = "hello"
-s[1, 3]      # TypeError: string indices must be integers (tuple)
-s[len(s)/2]  # float index -> "string indices must be integers"
+s[1, 3]      # string indices must be integers, not 'tuple'
+s[len(s)/2]  # string indices must be integers, not 'float'
 ```
 
 Fix:
@@ -91,9 +91,9 @@ s[1:3]
 s[len(s) // 2]   # integer division
 ```
 
-## Cause 5: a CSV/form value that is a string
+## Cause 5: a line or input value that is a string
 
-`csv.reader` rows, `input()`, `sys.argv` and `request.form` values are all strings. If you index into them with a key, you get this error. Use `csv.DictReader` if you want rows keyed by column name:
+Lines read from a file, `input()`, and single values from `sys.argv` or `request.form` are all strings. If you index into them with a key, you get this error. (Rows from `csv.reader` are lists, so `row["name"]` there fails with `list indices must be integers or slices, not str` instead.) For CSV files, use `csv.DictReader` to get rows keyed by column name:
 
 ```python
 import csv

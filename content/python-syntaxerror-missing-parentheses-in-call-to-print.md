@@ -36,10 +36,10 @@ On Python 3.12 or older, the bundled `2to3` tool rewrites files in place:
 
 ```bash
 2to3 -w myscript.py           # or: python3 -m lib2to3 -w myscript.py
-2to3 -w -n src/               # whole folder, no .bak backups
+2to3 -w -n src/               # whole folder, no .bak backups: commit your code first
 ```
 
-`lib2to3` / `2to3` was removed in Python 3.13. On newer systems, run it from a Python 3.12 container just for the conversion:
+On Debian/Ubuntu the tool is a separate package (`sudo apt install 2to3`). `lib2to3` / `2to3` was removed in Python 3.13. On newer systems, run it from a Python 3.12 container just for the conversion:
 
 ```bash
 docker run --rm -v "$PWD":/src -w /src python:3.12 python -m lib2to3 -w -n .

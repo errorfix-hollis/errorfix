@@ -18,7 +18,7 @@ related: [java-unsupported-class-file-major-version, java-home-is-not-set, java-
 ---
 ## What it means
 
-Gradle runs on a JVM and compiles your `build.gradle` / `settings.gradle` with its embedded Groovy. Each Gradle release supports Java only up to a certain version. When an old Gradle (5.x, 6.x, early 7.x) starts on a much newer JDK, Groovy's static initialization fails and you get `NoClassDefFoundError: Could not initialize class org.codehaus.groovy.runtime.InvokerHelper` (or `...vmplugin.v7.Java7`). The same mismatch also shows up as `Unsupported class file major version 61` (Java 17) or `65` (Java 21).
+Gradle runs on a JVM and compiles your `build.gradle` / `settings.gradle` with its embedded Groovy. Each Gradle release supports Java only up to a certain version. When an old Gradle (5.x or early 6.x) starts on a much newer JDK, Groovy's static initialization fails and you get `NoClassDefFoundError: Could not initialize class org.codehaus.groovy.runtime.InvokerHelper` (or `...reflection.ReflectionCache`, `...vmplugin.v7.Java7`). With later 6.x and 7.x releases the same mismatch shows up as `Unsupported class file major version 61` (Java 17) or `65` (Java 21).
 
 It typically appears after installing a new JDK, after an Android Studio update (which bundles a newer JDK), or when opening an older Flutter or Android project.
 
@@ -37,6 +37,7 @@ Minimum Gradle versions for running on a given JDK (from Gradle's compatibility 
 |-----|-----------------|
 | 17  | 7.3 |
 | 21  | 8.5 |
+| 25  | 9.1 |
 
 ## Fix 1: upgrade the Gradle wrapper
 

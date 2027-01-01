@@ -4,14 +4,14 @@ error_full: |
   ValueError: could not convert string to float: ''
   ValueError: could not convert string to float: '1,234.50'
 cat: python
-description: "`float()` got a string that isn't a valid number: empty, contains commas, currency symbols, units, or stray whitespace characters. The value in quotes in the message is the exact offending string."
+description: "`float()` got a string that isn't a valid number: empty, contains commas, currency symbols, units, or invisible characters. The value in quotes in the message is the exact offending string."
 tldr: "Look at the quoted value in the message. Clean it before converting: `float(s.strip().replace(',', ''))`, skip empty strings, or in pandas use `pd.to_numeric(df['col'], errors='coerce')` to turn bad values into NaN."
 keywords: python valueerror could not convert string to float empty string comma pandas to_numeric errors coerce csv input float() decimal separator
 related: [python-valueerror-invalid-literal-for-int-with-base-10, python-typeerror-can-only-concatenate-str-not-int-to-str, python-typeerror-unsupported-operand-types]
 ---
 ## What it means
 
-`float(x)` accepts strings like `"3.14"`, `" 42 "`, `"1e-5"`, `"inf"` and `"nan"`. Anything else raises this error, and the message shows the repr of the bad string:
+`float(x)` accepts strings like `"3.14"`, `" 42 "`, `"1e-5"`, `"1_000"`, `"inf"` and `"nan"`. Anything else raises this error, and the message shows the repr of the bad string:
 
 ```python
 float("")          # could not convert string to float: ''
@@ -20,7 +20,7 @@ float("$9.99")     # could not convert string to float: '$9.99'
 float("3,5")       # European decimal comma
 ```
 
-Read the quoted part carefully: `'12.5\xa0'` (non-breaking space) or `'12.5\n'` hidden inside data look like valid numbers when printed normally.
+Read the quoted part carefully: `'1\xa0234.5'` (a non-breaking space as thousands separator), `'12.5\u200b'` (zero-width space) or `'\ufeff12.5'` (a BOM at the start of a file) look like valid numbers when printed normally. Ordinary whitespace around the number, including `\n` and `\xa0`, is not the problem: `float()` strips it.
 
 ## Cause 1: empty strings
 
@@ -38,14 +38,15 @@ import re
 
 def parse_number(s: str) -> float:
     s = s.strip().replace(",", "")      # 1,234.50 -> 1234.50
-    s = re.sub(r"[^\d.eE+-]", "", s)    # drop $, %, kg, spaces
+    s = re.sub(r"[^\d.+-]", "", s)      # drop $, %, EUR, spaces
     return float(s)
 
 parse_number("$1,234.50")   # 1234.5
 parse_number("45 %")        # 45.0
+parse_number("9.99 EUR")    # 9.99
 ```
 
-Be careful: stripping characters blindly can hide genuinely bad data. Log values you had to clean.
+Be careful: stripping characters blindly can hide genuinely bad data or change the value (`1e5` becomes 15, `5 m2` becomes 52). Log values you had to clean.
 
 ## Cause 3: decimal comma (locale formats)
 
@@ -67,6 +68,7 @@ Reading a CSV manually and converting the header line (`"price"`) fails. Skip it
 
 ```python
 import csv
+total = 0.0
 with open("data.csv", newline="") as f:
     for row in csv.DictReader(f):
         total += float(row["price"])
