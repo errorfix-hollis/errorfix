@@ -52,7 +52,9 @@ Shell quoting gets mangled when copy-pasting. `$'{"a":"b\n"}'` interprets escape
 
 ## Let a parser do it
 
-I built a free **[cURL to code converter](https://errorfix-hollis.github.io/tools/curl-to-code/)** that handles all of the above (including `-G`, `--json`, `-F`, `-u`, `$'...'` quoting and `-sSL`-style flag clusters) and outputs **Python requests, JavaScript fetch, Node axios, Go net/http and PHP**. I tested it by replaying the generated code against an echo server and comparing method, headers and body with what real curl sends.
+I built a free **[cURL to code converter](https://errorfix-hollis.github.io/tools/curl-to-code/)** that handles all of the above (including `-G`, `--json`, `-F`, `-u`, `$'...'` quoting and `-sSL`-style flag clusters) and outputs **Python requests, JavaScript fetch, Node axios, Go net/http and PHP**. I test it by running the generated code against an echo server and comparing the requests with what real curl sends; the page lists the differences that remain.
+
+*Correction, 31 December 2026: a larger test found bugs in earlier versions. Some JSON bodies were changed (very long numbers, `1.0`, duplicate keys), some non-form `-d` bodies were re-encoded, and repeated headers or form fields could be lost. These are fixed. If you converted a command like that before this date, please convert it again.*
 
 If you live in Docker land, there's also a **[docker run → docker-compose converter](https://errorfix-hollis.github.io/tools/docker-run-to-compose/)**. It quotes ports, escapes `$`, and warns about flags that don't translate. Both run entirely in your browser.
 
