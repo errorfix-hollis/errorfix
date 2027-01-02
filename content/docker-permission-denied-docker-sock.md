@@ -10,7 +10,7 @@ related: [docker-cannot-connect-to-the-docker-daemon]
 ---
 ## What it means
 
-The Docker CLI talks to the daemon through the socket `/var/run/docker.sock`, which is owned by `root` and the `docker` group. Your user is in neither.
+The Docker CLI talks to the daemon through the socket `/var/run/docker.sock`, which is owned by `root` and the `docker` group. Your user is in neither. Docker 29 shortens the message to `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock`.
 
 ## Fix: add your user to the docker group
 
@@ -35,12 +35,13 @@ Check that it worked: `groups` should list `docker`.
 - **The socket has odd permissions** (for example after a manual daemon start):
 
 ```bash
-ls -l /var/run/docker.sock
+ls -l /var/run/docker.sock        # should be srw-rw---- root docker
 sudo chown root:docker /var/run/docker.sock
+sudo chmod 660 /var/run/docker.sock
 ```
 
 Don't `chmod 666` the socket: it gives every user on the machine root-level access.
 
-- **Snap Docker on Ubuntu** uses its own setup. If you installed via snap, either follow the snap's instructions or remove it (`sudo snap remove docker`) and install Docker from the official apt repository.
+- **Snap Docker on Ubuntu** uses its own setup. If you installed via snap, either follow the snap's instructions or remove it (`sudo snap remove docker`, which can also delete its images and volumes, so back up data first) and install Docker from the official apt repository.
 - **In a CI runner or a VS Code dev container**, the user inside may not match the socket's group ID. Add the user to a group with the socket's GID: `stat -c %g /var/run/docker.sock`.
 - **Docker Desktop on Linux** uses a different socket (`~/.docker/desktop/docker.sock`). Check `docker context ls` and select the right context.

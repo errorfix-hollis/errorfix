@@ -9,13 +9,13 @@ error_full: |
   npm ERR! Failed at the my-app@1.0.0 start script.
 cat: npm
 description: An npm script exited with an error. ELIFECYCLE itself is not the problem — the real error is printed above it.
-tldr: "Scroll up: the real error is in the output *before* the `npm ERR!` lines. Fix that. If it's a dependency problem, try `rm -rf node_modules package-lock.json && npm install`."
+tldr: "Scroll up: the real error is in the output *before* the `npm ERR!` lines. Fix that. If it's a dependency problem, reinstall with `rm -rf node_modules && npm install`."
 keywords: npm err code elifecycle errno 1 exit status failed at the start script npm run build
 related: [node-cannot-find-module, npm-enoent-package-json]
 ---
 ## What it means
 
-npm ran one of your `package.json` scripts (here `start`) and the command **exited with a non-zero code**. npm just reports that. Newer npm versions print `npm ERR! Lifecycle script "start" failed` or `npm error code 1` for the same thing.
+npm ran one of your `package.json` scripts (here `start`) and the command **exited with a non-zero code**. npm just reports that. Only npm 6 and older print `ELIFECYCLE`. Since npm 7 you just see the script's own output, or ``npm error Lifecycle script `build` failed with error:`` when it ran in a workspace.
 
 ## Step 1: find the real error
 
@@ -41,12 +41,12 @@ The output is often clearer without npm in between.
 ## Step 3: reinstall dependencies
 
 ```bash
-rm -rf node_modules package-lock.json
+rm -rf node_modules
 npm cache verify
-npm install
+npm ci             # or npm install if you have no package-lock.json
 ```
 
-Keep `package-lock.json` if your team relies on it; then just delete `node_modules` and run `npm ci`.
+Only delete `package-lock.json` as a last resort: the next `npm install` can then upgrade every package within its allowed range.
 
 ## Step 4: check the Node version
 

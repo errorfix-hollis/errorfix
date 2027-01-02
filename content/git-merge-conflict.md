@@ -66,6 +66,8 @@ During a **rebase**, "ours" and "theirs" are swapped: `--ours` is the branch you
 git merge --abort     # or: git rebase --abort
 ```
 
+This also throws away the conflicts you've already resolved.
+
 ## Tools that help
 
 - VS Code shows *Accept Current / Accept Incoming / Accept Both* buttons above each conflict.
@@ -74,4 +76,4 @@ git merge --abort     # or: git rebase --abort
 
 ## Lock files
 
-For `package-lock.json`, `yarn.lock` or `poetry.lock`, don't hand-edit. Take either version and regenerate: `git checkout --theirs package-lock.json && npm install`, then `git add` it.
+For `package-lock.json`, `yarn.lock` or `poetry.lock`, don't hand-edit. Resolve `package.json` (or the matching manifest) first, then take either version of the lock file and regenerate it: `git checkout --theirs package-lock.json && npm install`, then `git add` it.

@@ -3,21 +3,21 @@ error: "Bind for 0.0.0.0:8080 failed: port is already allocated"
 error_full: |
   docker: Error response from daemon: driver failed programming external connectivity on endpoint web: Bind for 0.0.0.0:8080 failed: port is already allocated.
 cat: docker
-description: Another container or process already uses that host port. Stop it, or publish your container on a different port.
-tldr: "Find what uses the port with `docker ps --filter publish=8080` (or `sudo lsof -i :8080`), stop it, or run your container on another host port: `-p 8081:8080`."
+description: Another container already publishes that host port. Stop it, or publish your container on a different port.
+tldr: "Find the container with `docker ps --filter publish=8080`, stop it, or run your container on another host port: `-p 8081:8080`."
 keywords: port is already allocated bind failed docker run compose address already in use 0.0.0.0
 related: [linux-address-already-in-use]
 ---
 ## What it means
 
-`-p 8080:80` asks Docker to listen on **host** port 8080. Something already listens there, so Docker can't.
+`-p 8080:80` asks Docker to listen on **host** port 8080. Docker has already given that port to another container, so it can't hand it out again. If a program *outside* Docker holds the port, the message ends in `address already in use` instead; the fixes are the same.
 
 ## Find what's using the port
 
-Another container (including stopped-but-restarting ones):
+Another container (a stopped container doesn't hold its port):
 
 ```bash
-docker ps -a --filter "publish=8080"
+docker ps --filter "publish=8080"
 ```
 
 Any process on the host:
@@ -54,10 +54,10 @@ ports:
 
 ## Fix 3: port held by a ghost
 
-If nothing shows up but the error stays, the Docker proxy may be stuck. Restart Docker:
+If nothing shows up but the error stays, Docker's own record of the port may be stale. Restart Docker (this stops running containers unless `live-restore` is on):
 
 ```bash
 sudo systemctl restart docker
 ```
 
-On Windows, ports can be reserved by Hyper-V/WinNAT. Check with `netsh interface ipv4 show excludedportrange protocol=tcp` and pick a port outside those ranges.
+On Windows, ports can also be reserved by Hyper-V/WinNAT, which gives [ports are not available](/docker/docker-ports-are-not-available/) instead. Check with `netsh interface ipv4 show excludedportrange protocol=tcp` and pick a port outside those ranges.

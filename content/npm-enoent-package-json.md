@@ -15,7 +15,7 @@ related: [node-cannot-find-module]
 ---
 ## What it means
 
-npm looks for `package.json` in the **current folder**. The `path` line in the error shows where it looked, and there's no file there.
+npm looks for `package.json` in the **current folder** and then in its parent folders. It found none; the `path` line in the error shows where you ran it.
 
 ## Fixes
 
@@ -41,6 +41,5 @@ npm init -y
 
 The same `ENOENT` code appears for any missing file, for example:
 
-- `spawn git ENOENT` / `spawn python ENOENT` – a program npm tried to run isn't installed or not on PATH.
-- `ENOENT ... node_modules/.bin/...` – dependencies aren't installed. Run `npm install` (or `npm ci`).
-- `ENOENT ... .npmrc` or cache paths – delete the cache with `npm cache clean --force` and retry.
+- `spawn git ENOENT` (or another program name) – a program npm tried to run isn't installed or not on PATH.
+- A path inside `node_modules` – the installation is missing or incomplete. Delete `node_modules` and run `npm install` (or `npm ci`) again.

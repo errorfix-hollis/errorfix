@@ -29,6 +29,8 @@ git remote remove origin
 git remote add origin https://github.com/USER/REPO.git
 ```
 
+Removing the remote also removes your branches' upstream settings, so the next push needs `git push -u origin main`. Fix 1 keeps them.
+
 ## Fix 3: keep both
 
 Want to push to a fork and the original? Give the new one another name:

@@ -10,12 +10,13 @@ related: [node-err-module-not-found, js-require-is-not-defined]
 
 `import` only works in **ES modules**. Your file is being loaded as a classic script (browser) or as CommonJS (Node), where `import` is a syntax error.
 
+Node 20.19+ and 22.7+ detect `import` in a `.js` file by themselves if `package.json` has no `type` field. There you get this error when `package.json` says `"type": "commonjs"` or the file ends in `.cjs`.
+
 ## In Node.js
 
-Pick one:
+Pick one. In `package.json`:
 
 ```json
-// package.json
 {
   "type": "module"
 }
@@ -42,7 +43,7 @@ Jest uses CommonJS by default. Either use Babel (`babel-jest` with `@babel/prese
 node --experimental-vm-modules node_modules/jest/bin/jest.js
 ```
 
-If the error comes from a package inside `node_modules` that ships only ESM, add it to `transformIgnorePatterns` exceptions so Babel transforms it:
+If the error comes from a package inside `node_modules` that ships only ESM, add it to `transformIgnorePatterns` exceptions so Babel transforms it. The Babel config must be in `babel.config.js`, because `.babelrc` doesn't apply to files in `node_modules`:
 
 ```js
 transformIgnorePatterns: ['node_modules/(?!(some-esm-package)/)']

@@ -8,7 +8,7 @@ related: [docker-permission-denied-docker-sock]
 ---
 ## What it means
 
-The `docker` command is only a client. It needs the Docker daemon (`dockerd`) running and listening on the socket. Nothing is answering there.
+The `docker` command is only a client. It needs the Docker daemon (`dockerd`) running and listening on the socket. Nothing is answering there. Docker 29 words the same problem as `failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running`.
 
 ## Linux
 
@@ -24,13 +24,13 @@ If it fails to start, read the reason:
 sudo journalctl -u docker --no-pager -n 50
 ```
 
-Common reasons: a syntax error in `/etc/docker/daemon.json`, a full disk, or a conflicting storage driver.
+Common reasons: a syntax error in `/etc/docker/daemon.json`, or a full disk. Check the config file with `sudo dockerd --validate --config-file /etc/docker/daemon.json`.
 
 No systemd (some WSL setups, minimal containers)? Use `sudo service docker start`.
 
 ## macOS and Windows
 
-The daemon runs inside Docker Desktop. Open Docker Desktop and wait until the whale icon says **running**. If it's stuck, use *Troubleshoot → Restart* or *Reset to factory defaults*.
+The daemon runs inside Docker Desktop. Open Docker Desktop and wait until the whale icon says **running**. If it's stuck, use *Troubleshoot → Restart*. *Reset to factory defaults* is a last resort: it returns Docker Desktop to its first-install state, so back up any volumes you need first.
 
 ## WSL 2
 
@@ -50,4 +50,4 @@ Colima, Podman, OrbStack and Rancher Desktop each create their own context or so
 
 ## It works with sudo but not without
 
-That's a permissions problem, not a daemon problem. See [permission denied while trying to connect to the Docker daemon socket](/docker/docker-permission-denied-docker-sock/).
+The daemon is running. If the message without sudo says `permission denied`, your user can't open the socket: see [permission denied while trying to connect to the Docker daemon socket](/docker/docker-permission-denied-docker-sock/). If it's exactly this "Cannot connect" message, your user's `DOCKER_HOST` or selected context points somewhere else, which `sudo` doesn't see. Check them as shown above.

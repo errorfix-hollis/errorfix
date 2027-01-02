@@ -10,7 +10,7 @@ related: [git-permission-denied-publickey, ssh-unprotected-private-key-file]
 ---
 ## What it means
 
-The SSH server has password login disabled, and none of the keys your client sent match an entry in the target user's `~/.ssh/authorized_keys`.
+The SSH server has password login disabled, and your client either sent no key or none that matches an entry in the target user's `~/.ssh/authorized_keys`.
 
 ## Step 1: see what's happening
 
@@ -47,26 +47,30 @@ chmod 600 ~/.ssh/mykey.pem
 
 ## Step 3: server-side checks (if you have console access)
 
+Run these as the user you want to log in as:
+
 ```bash
+sudo chown -R "$(id -un):$(id -gn)" ~/.ssh
 chmod 700 ~/.ssh
 chmod 600 ~/.ssh/authorized_keys
-chown -R "$USER":"$USER" ~/.ssh
 ```
 
 The home directory must not be writable by others either (`chmod go-w ~`).
 
-Make sure the **public** key (the `.pub` line, starting with `ssh-ed25519` or `ssh-rsa`) is on a single line in `authorized_keys`. The easiest way to install it from the client is:
+Make sure the **public** key (the `.pub` line, starting with `ssh-ed25519` or `ssh-rsa`) is on a single line in `authorized_keys`. If you can still log in some other way (a password or another key), the easiest way to install it is from the client:
 
 ```bash
 ssh-copy-id -i ~/.ssh/mykey.pub user@host
 ```
 
-The server log says exactly why a key was refused:
+Otherwise `ssh-copy-id` fails with the same `Permission denied`, and you have to paste the line through the server's console.
+
+The server log often says why a key was refused (for more detail, set `LogLevel VERBOSE` in `sshd_config` and restart SSH):
 
 ```bash
-sudo journalctl -u ssh -n 50      # or: sudo tail /var/log/auth.log
+sudo journalctl -u ssh -n 50      # Debian/Ubuntu; "-u sshd" on Fedora/RHEL
 ```
 
 ## Old RSA keys
 
-OpenSSH 8.8+ disables `ssh-rsa` signatures with SHA-1. Old servers or old keys can then fail. Best fix: create an Ed25519 key (`ssh-keygen -t ed25519`). Temporary workaround for an old server: `ssh -o PubkeyAcceptedAlgorithms=+ssh-rsa -o HostkeyAlgorithms=+ssh-rsa user@host`.
+OpenSSH 8.8+ disables `ssh-rsa` signatures with SHA-1. RSA keys still work with servers that support the newer SHA-2 signatures, but fail with very old servers. Best fix: update the server, or use an Ed25519 key (`ssh-keygen -t ed25519`) if it supports them. Temporary workaround for an old server: `ssh -o PubkeyAcceptedAlgorithms=+ssh-rsa -o HostkeyAlgorithms=+ssh-rsa user@host`.

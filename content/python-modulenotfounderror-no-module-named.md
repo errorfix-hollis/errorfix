@@ -67,7 +67,7 @@ The notebook kernel may be a different Python. Install from inside the notebook:
 
 - Run from the project root: `python -m package.module` instead of `python package/module.py`.
 - A folder you import from needs to be on the path; with packages, make sure you're not running a file from inside the package.
-- Don't name your own file after a library (`requests.py`, `random.py`). It shadows the real one.
+- Don't name your own file after a library (`requests.py`, `random.py`). It shadows the real one, and you get `No module named 'requests.adapters'; 'requests' is not a package` or an `AttributeError`.
 
 ## Under sudo
 

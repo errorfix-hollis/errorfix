@@ -55,7 +55,7 @@ The package may still work fine, or it may break at runtime. Test it.
 npm install --force
 ```
 
-`--force` also installs, but it fetches the conflicting peer versions too, which can put duplicate copies in `node_modules`. Prefer `--legacy-peer-deps`.
+`--force` also installs despite the conflict, but npm's docs say it "removes various protections" in general, not only the peer dependency check. Prefer `--legacy-peer-deps`.
 
 ## Fix 4: override the version
 
@@ -69,11 +69,11 @@ npm 8.3+ supports `overrides` in `package.json` to force one version everywhere:
 }
 ```
 
-`$react` means "use the version from my own dependencies".
+`$react` means "use the version from my own dependencies". List every peer that conflicts: if the library also wants an older `react-dom`, add `"react-dom": "$react-dom"`, or the error comes back for that one.
 
 ## Still stuck?
 
-Delete the lock state and retry. Stale lockfiles sometimes pin old versions:
+Delete the lock state and retry. Stale lockfiles sometimes pin old versions. This can upgrade every package within its allowed range, so commit first and test afterwards:
 
 ```bash
 rm -rf node_modules package-lock.json

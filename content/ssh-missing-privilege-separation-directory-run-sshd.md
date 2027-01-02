@@ -46,18 +46,18 @@ mkdir -p /run/sshd
 exec /usr/sbin/sshd -D -e
 ```
 
-If sshd then complains about `no hostkeys available`, generate them with `ssh-keygen -A` (see the related page).
+If sshd complains about `no hostkeys available`, generate them with `ssh-keygen -A` (see the related page).
 
 ## Fix 3: WSL or systems without systemd
 
-On WSL distributions without systemd, or when starting sshd from a script, the directory is gone after every restart. Either enable systemd in WSL (`/etc/wsl.conf`):
+On WSL distributions without systemd, or when starting sshd from a script, the directory is gone after every restart. `sudo service ssh start` creates it for you on Debian/Ubuntu, because the init script `/etc/init.d/ssh` makes the directory first. Or enable systemd in WSL (`/etc/wsl.conf`):
 
 ```ini
 [boot]
 systemd=true
 ```
 
-then `wsl --shutdown` from Windows and start again, and use `sudo systemctl enable --now ssh`. Or create the directory in your start script before launching sshd.
+then `wsl --shutdown` from Windows and start again, and use `sudo systemctl enable --now ssh`. If you launch `/usr/sbin/sshd` from your own script, create the directory there first.
 
 ## Fix 4: make it permanent with tmpfiles.d
 
@@ -75,4 +75,4 @@ systemctl status ssh      # Debian/Ubuntu unit name is "ssh"
 journalctl -u ssh -b      # logs for this boot
 ```
 
-If the unit is active and working, the error probably came from running `sshd` by hand. Use `sudo systemctl restart ssh` instead of invoking the binary directly. Need to check permissions on the directory? The [chmod calculator](/tools/chmod-calculator/) explains `0755`.
+If the unit is active and working, the error probably came from running `sshd` by hand. Ubuntu 22.10 and later use socket activation (`ssh.socket`) by default, so `ssh.service` may not have started yet, and until it has, `sudo sshd -t` fails because `/run/sshd` doesn't exist. Use `sudo systemctl restart ssh` instead of invoking the binary directly. Need to check permissions on the directory? The [chmod calculator](/tools/chmod-calculator/) explains `0755`.

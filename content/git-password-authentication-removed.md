@@ -12,7 +12,7 @@ related: [git-permission-denied-publickey, git-could-not-read-from-remote-reposi
 ---
 ## What it means
 
-When Git asks for "Password" over HTTPS, GitHub only accepts a **token**, not the password you use on the website.
+When Git asks for "Password" over HTTPS, GitHub only accepts a **token**, not the password you use on the website. GitHub now words the message as `remote: Invalid username or token. Password authentication is not supported for Git operations.`; the fixes are the same, but there it can also mean that your token is wrong or expired.
 
 ## Fix 1: GitHub CLI (simplest)
 

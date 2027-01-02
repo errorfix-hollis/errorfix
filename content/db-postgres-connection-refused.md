@@ -5,7 +5,7 @@ error_full: |
           Is the server running on that host and accepting TCP/IP connections?
 cat: database
 description: Nothing is listening on that host and port. PostgreSQL isn't running, listens on another port/address, or is in a container that doesn't publish the port.
-tldr: "Start the server: `sudo systemctl start postgresql` and check `sudo systemctl status postgresql`. Then verify the port with `sudo ss -ltnp | grep 5432`."
+tldr: "Start the server: `sudo systemctl start postgresql`, and on Debian/Ubuntu check it with `pg_lsclusters`. Then verify the port with `sudo ss -ltnp | grep 5432`."
 keywords: postgres connection refused is the server running on that host accepting tcp ip connections port 5432 listen_addresses docker
 related: [db-postgres-password-authentication-failed]
 ---
@@ -20,11 +20,11 @@ sudo systemctl status postgresql
 sudo systemctl start postgresql
 ```
 
-On Debian/Ubuntu each cluster has its own unit: `pg_lsclusters` shows clusters, ports and status. Start one with `sudo pg_ctlcluster 16 main start`.
+On Debian/Ubuntu `postgresql.service` is only a wrapper that shows `active (exited)` even if the server is down. Each cluster has its own unit: `pg_lsclusters` shows clusters, ports and status. Start one with `sudo pg_ctlcluster 16 main start`.
 
 macOS Homebrew: `brew services start postgresql@16`.
 
-If it won't start, read the log: `sudo journalctl -u postgresql -n 50` or `/var/log/postgresql/`.
+If it won't start, read the log: `/var/log/postgresql/` or `sudo journalctl -u postgresql@16-main -n 50` on Debian/Ubuntu, `sudo journalctl -u postgresql -n 50` elsewhere.
 
 ## Step 2: which port and address?
 
@@ -52,7 +52,7 @@ Restart PostgreSQL, and open port 5432 in the firewall only for trusted networks
 
 ## Docker
 
-- Publish the port: `docker run -p 5432:5432 postgres`.
+- Publish the port: `docker run -e POSTGRES_PASSWORD=change-me -p 127.0.0.1:5432:5432 postgres`. Without `POSTGRES_PASSWORD` the container exits right away; without `127.0.0.1:` the database is reachable from other machines too.
 - From **another container**, `localhost` means that container itself. Use the service name as the host (`db`, as defined in `compose.yaml`).
 - `depends_on` doesn't wait for PostgreSQL to be ready. Add a healthcheck with `pg_isready` and use `condition: service_healthy`, or retry in your app.
 

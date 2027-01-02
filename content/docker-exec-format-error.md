@@ -4,7 +4,7 @@ error_full: |
   exec /usr/local/bin/docker-entrypoint.sh: exec format error
 cat: docker
 description: The container's binary was built for a different CPU architecture (arm64 vs amd64), or the script has no valid shebang line.
-tldr: "Architecture mismatch: build for the target platform with `docker buildx build --platform linux/amd64 ...` (or arm64). Script: make sure the first line is a shebang like `#!/bin/sh` and the file uses Unix line endings."
+tldr: "Architecture mismatch: build for the target platform with `docker buildx build --platform linux/amd64 ...` (or arm64). Script: make sure the very first line is a shebang like `#!/bin/sh`, with no blank line or BOM before it."
 keywords: exec format error docker arm64 amd64 apple silicon m1 raspberry pi platform buildx entrypoint shebang
 related: [linux-bad-interpreter-no-such-file]
 ---
@@ -27,25 +27,32 @@ Build for the right platform:
 
 ```bash
 docker buildx build --platform linux/amd64 -t myimage:latest .
-# or a multi-platform image (requires pushing to a registry):
+# or a multi-platform image, pushed to a registry:
 docker buildx build --platform linux/amd64,linux/arm64 -t user/myimage:latest --push .
 ```
 
-In Compose, add `platform: linux/amd64` to the service.
+In Compose, add `platform: linux/amd64` to the service to pull or build that variant. It must match the machine that runs it, or that machine needs emulation.
+
+If a `RUN` step in the cross-platform build itself fails with `exec format error`, the build machine has no emulator for the target. Install QEMU emulation (this also lets that machine run foreign images, slowly):
+
+```bash
+docker run --privileged --rm tonistiigi/binfmt --install all
+```
 
 ## Cause 2: a script without a valid shebang
 
-If the entrypoint is a shell script, its first line must say which interpreter to use:
+If the entrypoint is a shell script, its first line must say which interpreter to use. A blank line or comment above it is enough to break it:
 
 ```sh
 #!/bin/sh
 ```
 
-Also check:
+**A byte-order mark (BOM)** before `#!` breaks it too. Save the file as UTF-8 without BOM.
+
+Two similar script problems give `exec ...: no such file or directory` instead (see [that error](/docker/docker-standard-init-linux-exec-user-process-caused-no-such-file-or-directory/)):
 
 - **Windows line endings.** A script saved with CRLF makes the shebang `#!/bin/sh\r`. Convert with `sed -i 's/\r$//' docker-entrypoint.sh` (on macOS: `sed -i '' 's/\r$//' docker-entrypoint.sh`) or `dos2unix`, and add `*.sh text eol=lf` to `.gitattributes`.
-- **A byte-order mark (BOM)** before `#!` breaks it too. Save the file as UTF-8 without BOM.
-- **The interpreter exists in the image.** Alpine has no `bash` by default; use `#!/bin/sh` or `apk add bash`.
+- **The interpreter is missing from the image.** Alpine has no `bash` by default; use `#!/bin/sh` or `apk add bash`.
 
 ## Outside Docker
 

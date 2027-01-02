@@ -10,7 +10,7 @@ related: [db-postgres-connection-refused, db-mysql-access-denied-for-user-root-l
 ---
 ## What it means
 
-The server found a rule in `pg_hba.conf` that requires a password (`scram-sha-256` or `md5`) for this connection, and the password didn't match. A freshly installed `postgres` user often has **no password at all**, so any password fails.
+The server found a rule in `pg_hba.conf` that requires a password (`scram-sha-256` or `md5`) for this connection, and the password didn't match. A freshly installed `postgres` user often has **no password at all**, so any password fails. A user that doesn't exist gives the same message; the server log has the real reason (`Role "app" does not exist`, `User "postgres" has no password assigned`).
 
 ## Fix: set the password
 
@@ -58,7 +58,7 @@ docker compose down -v
 
 ## Special characters in connection URLs
 
-In `postgresql://user:p@ss@host/db`, characters like `@`, `:`, `/`, `#` must be URL-encoded (`@` → `%40`), or the password is parsed wrong.
+In `postgresql://user:p@ss@host/db`, characters like `@`, `:`, `/`, `#` must be URL-encoded (`@` → `%40`), or the URL is split in the wrong place and you get a wrong password or host name.
 
 ## "Peer authentication failed" instead?
 

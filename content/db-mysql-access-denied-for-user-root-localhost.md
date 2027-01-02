@@ -15,7 +15,7 @@ MySQL accounts are **user + host** pairs (`'root'@'localhost'`, `'app'@'%'`). Ei
 
 ## Ubuntu/Debian: root uses auth_socket
 
-Fresh MySQL/MariaDB installs on Ubuntu authenticate `root` via the Linux user, not a password:
+Fresh MySQL/MariaDB installs on Ubuntu authenticate `root` via the Linux user, not a password. Logging in as `root` from a normal account then fails, usually as `ERROR 1698 (28000)` with the same "Access denied" text:
 
 ```bash
 sudo mysql
@@ -36,7 +36,7 @@ If you really need password login for root (e.g. a GUI tool):
 ALTER USER 'root'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'a-strong-password';
 ```
 
-(MariaDB: `ALTER USER root@localhost IDENTIFIED VIA mysql_native_password USING PASSWORD('a-strong-password');`)
+(MariaDB: `ALTER USER root@localhost IDENTIFIED VIA unix_socket OR mysql_native_password USING PASSWORD('a-strong-password');` adds a password and keeps `sudo mariadb` working.) On MySQL, `sudo mysql` no longer works without the password afterwards; use `mysql -u root -p`.
 
 ## Wrong host part
 
@@ -52,16 +52,19 @@ From Docker containers, your connection comes from the container network, so the
 
 ```bash
 sudo systemctl stop mysql
+sudo mkdir -p /var/run/mysqld && sudo chown mysql: /var/run/mysqld   # removed when the service stops
 sudo mysqld_safe --skip-grant-tables --skip-networking &
 mysql -u root
 ```
 
 ```sql
 FLUSH PRIVILEGES;
-ALTER USER 'root'@'localhost' IDENTIFIED BY 'new-strong-password';
+ALTER USER 'root'@'localhost' IDENTIFIED WITH caching_sha2_password BY 'new-strong-password';
 ```
 
-Then kill the temporary server and `sudo systemctl start mysql`. On recent versions you may need `sudo mkdir -p /var/run/mysqld && sudo chown mysql: /var/run/mysqld` first.
+(That's for MySQL 8. Without the `WITH` part it fails with `Plugin 'auth_socket' is not loaded` if root used socket login before.)
+
+Then stop the temporary server with `mysqladmin -u root -p shutdown` (enter the new password) and run `sudo systemctl start mysql`.
 
 ## Docker
 

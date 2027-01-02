@@ -8,7 +8,7 @@ error_full: |
   TypeError: 'NoneType' object is not callable
 cat: python
 description: "You put parentheses after something whose value is None, so Python tried to call None. The name was set to None by accident, or a function or decorator returned None instead of a function."
-tldr: "Find the name being called on the traceback line and print it (`print(repr(handler))`). Usual fixes: pass the function without calling it (`callback=func`, not `callback=func()`), make decorators `return wrapper`, don't overwrite a method with its result, and in BeautifulSoup use `find_all` (not `findAll`/`findall` typos, which return None)."
+tldr: "Find the name being called on the traceback line and print it (`print(repr(handler))`). Usual fixes: pass the function without calling it (`callback=func`, not `callback=func()`), make decorators `return wrapper`, don't overwrite a method with its result, and in BeautifulSoup use `find_all` (a typo like `findall` evaluates to None)."
 keywords: python typeerror nonetype object is not callable none called function returns none decorator return wrapper beautifulsoup findall callback parentheses
 related: [python-typeerror-str-object-is-not-callable, python-attributeerror-nonetype-object-has-no-attribute, python-typeerror-module-object-is-not-callable]
 ---
@@ -30,14 +30,12 @@ def on_done():
 
 # Wrong: on_done() runs now and returns None; None is stored as the callback
 button.connect(on_done())
-threading.Thread(target=worker())
-schedule.every(5).seconds.do(job())
 
 # Right: pass the function object
 button.connect(on_done)
-threading.Thread(target=worker)
-schedule.every(5).seconds.do(job)
 ```
+
+The same slip looks different in other APIs: `threading.Thread(target=worker())` runs `worker` right away in the current thread and then starts a thread that does nothing, without an error, and `schedule.every(5).seconds.do(job())` fails with `the first argument must be callable`. The fix is the same: `target=worker`, `.do(job)`.
 
 If you need arguments, use `lambda: worker(42)`, `functools.partial(worker, 42)`, or `Thread(target=worker, args=(42,))`.
 
@@ -58,7 +56,7 @@ add(1, 2)   # TypeError: 'NoneType' object is not callable
 
 `@log_calls` replaces `add` with whatever `log_calls` returns. Without `return wrapper` that's `None`. Add the return and wrap with `@functools.wraps(func)`.
 
-The same happens with decorator factories if you write `@retry` when the decorator expects `@retry()`, or the other way round.
+The same happens if a decorator factory (used as `@retry(3)`) forgets to return its inner function.
 
 ## Cause 3: overwriting a function or method with its result
 

@@ -34,9 +34,11 @@ ps.setInt(1, 42);
 ```
 
 ```python
-# psycopg: pass an int, not "42"
-cur.execute("SELECT * FROM users WHERE id = %s", (int(user_id),))
+# psycopg2: a list of strings becomes a text[] array; pass ints
+cur.execute("SELECT * FROM users WHERE id = ANY(%s)", ([int(x) for x in ids],))
 ```
+
+A single string (`WHERE id = %s` with `"42"`) works in psycopg2 and psycopg 3, because Postgres infers the type of the untyped value.
 
 With Node `pg`, values are sent untyped and normally coerced, but if a query has an explicit `$1::text` or the parameter is used in two places with different types, you'll see this. Add a cast in SQL: `WHERE id = $1::int`.
 
@@ -66,6 +68,8 @@ ALTER TABLE users
 ```sql
 SELECT external_id FROM users WHERE external_id !~ '^-?[0-9]+$';
 ```
+
+That doesn't catch numbers too big for `integer` (`value "99999999999" is out of range`); use `bigint` for those. Don't convert codes where leading zeros matter: `'007'` becomes `7` and the original is lost. The `ALTER` also locks the table while it rewrites it, so take a backup and pick a quiet moment on a big table.
 
 ## Cause 3: cast the right side
 

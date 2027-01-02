@@ -4,6 +4,7 @@ cat: git
 description: You ran a git command outside a repository. cd into the project folder, or run git init / git clone first.
 tldr: "`cd` into the folder that contains your project's `.git` directory, or run `git init` to create a new repository there."
 keywords: not a git repository parent directories .git folder missing
+related: [git-dubious-ownership]
 ---
 ## What it means
 

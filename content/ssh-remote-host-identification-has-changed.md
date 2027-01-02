@@ -46,4 +46,4 @@ Disabling the check (`StrictHostKeyChecking no`, `UserKnownHostsFile /dev/null`)
 
 ## GitHub
 
-GitHub rotated its RSA host key in March 2023. If you see this error for `github.com`, run `ssh-keygen -R github.com` and reconnect; the new fingerprints are listed in GitHub's documentation.
+GitHub rotated its RSA host key in March 2023. If you see this error for `github.com`, run `ssh-keygen -R github.com`, reconnect, and compare the fingerprint with the ones listed in [GitHub's documentation](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints) before you type `yes`.

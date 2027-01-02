@@ -49,6 +49,7 @@ If you see `noexec`, move the script elsewhere (e.g. your home folder) or run it
 **In Git**, the execute bit is tracked. Commit it so others get it too:
 
 ```bash
+git add script.sh
 git update-index --chmod=+x script.sh
 git commit -m "Make script executable"
 ```

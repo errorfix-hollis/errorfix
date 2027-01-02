@@ -31,7 +31,7 @@ In the example, the class needs Java 21 (65.0) but the runtime is Java 11 (55.0)
 java -version
 ```
 
-Ubuntu/Debian: `sudo apt install openjdk-21-jre` and choose it with `sudo update-alternatives --config java`. macOS: `brew install openjdk@21`. SDKMAN works everywhere: `sdk install java 21-tem`.
+Ubuntu/Debian 13+: `sudo apt install openjdk-21-jre` and choose it with `sudo update-alternatives --config java`. macOS: `brew install openjdk@21`, then run the `ln -sfn` command it prints so macOS finds it. SDKMAN works on Linux and macOS: pick a current 21 build from `sdk list java` and run `sdk install java <identifier>`.
 
 Make sure `JAVA_HOME` and your IDE point to the same JDK. Multiple installed versions are the usual reason "but I installed Java 21!" still fails.
 
@@ -54,8 +54,10 @@ javac --release 11 App.java
 **Gradle:**
 
 ```groovy
-java { toolchain { languageVersion = JavaLanguageVersion.of(11) } }
+tasks.withType(JavaCompile).configureEach { options.release = 11 }
 ```
+
+A toolchain (`java { toolchain { languageVersion = JavaLanguageVersion.of(11) } }`) works too, but then Gradle compiles with an actual JDK 11, which must be installed or downloadable.
 
 `--release` also stops you from using APIs that don't exist in the older version, unlike the old `-source`/`-target` flags.
 

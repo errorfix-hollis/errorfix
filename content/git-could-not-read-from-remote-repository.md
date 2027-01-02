@@ -18,9 +18,9 @@ This is a generic message: Git asked the remote for data and the connection or l
 | Line above the error | Go to |
 |---|---|
 | `Permission denied (publickey)` | Your SSH key isn't accepted. See [Permission denied (publickey)](/git/git-permission-denied-publickey/). |
-| `ERROR: Repository not found.` | Wrong URL, a private repo you can't access, or a renamed repo |
+| `ERROR: Repository not found.` | Wrong URL, a deleted repo, or a private repo you can't access (check which account your key belongs to with `ssh -T git@github.com`) |
 | `ssh: connect to host github.com port 22: Connection timed out` | Port 22 is blocked. Use SSH over port 443 or HTTPS. |
-| `Host key verification failed.` | The host isn't in `known_hosts`. Run `ssh -T git@github.com` and accept the key after checking its fingerprint. |
+| `Host key verification failed.` | The host isn't in `known_hosts`, or its key changed. See [Host key verification failed](/ssh/ssh-host-key-verification-failed/). |
 
 ## Check the remote URL
 
@@ -40,7 +40,7 @@ git remote set-url origin git@github.com:USER/REPO.git
 ssh -vT git@github.com
 ```
 
-The verbose output shows which keys are tried and why they are rejected.
+The verbose output shows which keys are tried (`Offering public key: ...`) and whether the server accepts one.
 
 ## Switch to HTTPS instead
 

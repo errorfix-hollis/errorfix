@@ -36,6 +36,8 @@ nvm use --lts
 npm install -g some-package
 ```
 
+Don't combine nvm with Fix 1: nvm refuses to work while npm's `prefix` is set. Undo it with `npm config delete prefix`.
+
 ## Why not sudo?
 
 `sudo npm install -g` works, but package install scripts then run as root, and files in `~/.npm` can end up owned by root, which causes **more** EACCES errors later.
@@ -51,4 +53,4 @@ sudo chown -R "$(whoami)" ./node_modules
 
 ## On Docker
 
-In Node images, run as the `node` user and set `NPM_CONFIG_PREFIX=/home/node/.npm-global`, or install globals before switching users.
+In Node images, run as the `node` user and set `NPM_CONFIG_PREFIX=/home/node/.npm-global` (and add `/home/node/.npm-global/bin` to `PATH`), or install globals before switching users.

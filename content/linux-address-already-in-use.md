@@ -37,7 +37,7 @@ kill <PID>          # polite
 kill -9 <PID>       # if it ignores the first one
 ```
 
-One-liner (Linux/macOS): `kill $(lsof -t -i :3000)`. Or `npx kill-port 3000`.
+One-liner (Linux/macOS): `kill $(lsof -t -iTCP:3000 -sTCP:LISTEN)`. Don't leave out `-sTCP:LISTEN`: without it, lsof also lists programs *connected* to the port, such as your browser, and you'd kill those too. Or `npx kill-port 3000`.
 
 ## Common causes
 
@@ -49,7 +49,7 @@ One-liner (Linux/macOS): `kill $(lsof -t -i :3000)`. Or `npx kill-port 3000`.
 ## Use another port
 
 ```bash
-PORT=3001 npm start
+PORT=3001 npm start          # if the app reads the PORT variable
 python -m http.server 8001
 ```
 

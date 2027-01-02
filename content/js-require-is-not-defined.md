@@ -26,7 +26,7 @@ import fs from 'fs';
 import { join } from 'path';
 ```
 
-JSON files: `import data from './data.json' with { type: 'json' };` (Node 22+), or read them with `fs`.
+JSON files: `import data from './data.json' with { type: 'json' };` (Node 18.20+ or 20.10+), or read them with `fs`.
 
 ## Fix in Node: keep using require inside ESM
 
@@ -38,11 +38,11 @@ const legacy = require('./legacy.cjs');
 
 ## Fix in Node: go back to CommonJS
 
-Remove `"type": "module"` from `package.json`, or rename this file to `.cjs`.
+Remove `"type": "module"` from `package.json` (this affects every `.js` file in the package), or rename this file to `.cjs`. The file must then use `require` only: a file that also contains `import` statements is still treated as an ES module, or fails to parse in a `.cjs` file.
 
 ## Fix in the browser
 
 Browsers have no `require`. Either:
 
 - use `<script type="module">` and `import` from URLs or relative paths, or
-- bundle your code with a bundler (Vite, esbuild, webpack) that turns `require` calls into browser code.
+- bundle your code with a bundler (esbuild, webpack) that turns `require` calls into browser code. Vite's dev server serves your own files with `require` left in, so use `import` there.

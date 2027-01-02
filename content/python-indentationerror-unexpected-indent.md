@@ -12,7 +12,7 @@ related: [python-taberror-inconsistent-use-of-tabs]
 ---
 ## What it means
 
-Indentation is syntax in Python. A line that starts further right than the previous line is only allowed after a line ending in `:` (like `if`, `for`, `def`). Here, a line is indented without a reason.
+Indentation is syntax in Python. A line that starts further right than the previous line is only allowed after a line ending in `:` (like `if`, `for`, `def`) or inside open brackets. Here, a line is indented without a reason.
 
 ```python
 total = 0
@@ -39,8 +39,8 @@ total += 1
 
 ## When the indentation "looks right"
 
-It's almost always invisible tabs mixed with spaces, often from copy-pasting.
+Look for a stray space at the start of the line (even the first line of the file), or invisible tabs mixed with spaces, often from copy-pasting. Python 3 usually reports mixed tabs as `TabError`, but not always.
 
 - **VS Code:** Ctrl+Shift+P → *Convert Indentation to Spaces*. Turn on *Render Whitespace* to see tabs.
-- **Command line:** find tabs with `grep -nP '\t' app.py`, and replace them: `expand -t 4 app.py > fixed.py`.
-- Code pasted into the interactive Python shell can also trigger this. Paste into a file instead, or use IPython which handles pasted blocks.
+- **Command line:** find tabs with `grep -nP '\t' app.py`, and replace them: `expand -t 4 app.py > fixed.py`. Check the result before you replace the original: if the file assumed 8-column tabs, use `-t 8`.
+- Code pasted into the interactive Python shell can also trigger this, because a blank line there ends the block. Paste into a file instead, or use IPython which handles pasted blocks.

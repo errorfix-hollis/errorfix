@@ -14,7 +14,7 @@ related: [node-cannot-find-module, node-cannot-use-import-statement-outside-a-mo
 ---
 ## What it means
 
-You're using **ES modules** (`import`/`export`, with `"type": "module"` in `package.json` or a `.mjs` file). The ESM loader doesn't guess extensions or look for `index.js` in folders like `require()` does.
+You're using **ES modules** (`import`/`export`, with `"type": "module"` in `package.json` or a `.mjs` file). The ESM loader doesn't guess extensions or look for `index.js` in folders like `require()` does. (Importing a folder gives the related `ERR_UNSUPPORTED_DIR_IMPORT`.)
 
 ## Fix 1: add the extension
 
@@ -40,8 +40,8 @@ npm install lodash
 
 ## Fix 3: run TypeScript directly
 
-If the missing file is `.ts`, plain `node` can't load it on older versions. Use `npx tsx src/index.ts`, build first with `tsc`, or on Node 22.6+ try `node --experimental-strip-types` (on by default since Node 23.6).
+If the missing file is `.ts`, plain `node` can't load it on older versions. Use `npx tsx src/index.ts`, build first with `tsc`, or on Node 22.6+ try `node --experimental-strip-types` (on by default since Node 22.18 and 23.6). When Node runs the `.ts` files itself, imports must name the real file, `./utils.ts`, not `./utils.js`.
 
 ## Fix 4: you didn't mean to use ESM
 
-Remove `"type": "module"` from `package.json` and use `require()`, or rename files to `.cjs`.
+Use `require()` instead of `import`, and remove `"type": "module"` from `package.json` or rename the files to `.cjs`.

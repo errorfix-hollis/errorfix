@@ -8,17 +8,18 @@ related: [java-unsupportedclassversionerror]
 ---
 ## What it means
 
-The tool's launcher script looks at the `JAVA_HOME` environment variable, then for `java` on your PATH. It found neither.
+The tool's launcher script looks at the `JAVA_HOME` environment variable, then for `java` on your PATH. It found neither. This wording comes from the Gradle wrapper (`gradlew`); Maven says `The JAVA_HOME environment variable is not defined correctly`, with the same fix.
 
 ## Step 1: install a JDK (if you haven't)
 
 ```bash
-# Ubuntu / Debian
+# Ubuntu / Debian 13+
 sudo apt install openjdk-21-jdk
 # Fedora
 sudo dnf install java-21-openjdk-devel
-# macOS
+# macOS (the second command lets macOS find Homebrew's JDK)
 brew install openjdk@21
+sudo ln -sfn "$(brew --prefix)/opt/openjdk@21/libexec/openjdk.jdk" /Library/Java/JavaVirtualMachines/openjdk-21.jdk
 ```
 
 Windows: install Eclipse Temurin or Microsoft OpenJDK; tick "Set JAVA_HOME" in the installer.
@@ -35,7 +36,7 @@ ls /usr/lib/jvm/
 
 ## Step 3: set JAVA_HOME
 
-**Linux** (`~/.bashrc` or `~/.zshrc`):
+**Linux** (`~/.bashrc` or `~/.zshrc`; use the folder you found in step 2):
 
 ```bash
 export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64

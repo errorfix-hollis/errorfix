@@ -50,7 +50,7 @@ source ~/.bashrc
 
 ## Step 4: it works in one terminal but not another
 
-- You installed it in this session and the shell cached the old PATH: run `hash -r` or open a new terminal.
+- The installer added its folder to PATH in `~/.bashrc` or `~/.profile`, which terminals that were already open haven't read: run `source ~/.bashrc` or open a new terminal. (`hash -r` only helps if the program *moved* and bash still tries the old location.)
 - **sudo** uses a restricted PATH (`secure_path`), so `sudo mytool` may fail even though `mytool` works. Use the full path: `sudo "$(which mytool)"`.
 - **cron** and **systemd** jobs run with a minimal PATH. Use absolute paths in those scripts.
 
